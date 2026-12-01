@@ -40,7 +40,7 @@ import ItemTable from '../../../DB/Items/ItemTable.js';
 const component = new GUIComponent('AutoCombat', cssText);
 component.render = () => htmlText;
 
-function centerAutoCombatWindow() {
+function fitAutoCombatWindow() {
 	const host = component._host;
 	if (!host) return;
 
@@ -48,17 +48,85 @@ function centerAutoCombatWindow() {
 	const viewportHeight = window.visualViewport?.height || window.innerHeight;
 	const width = host.offsetWidth || 470;
 	const height = host.offsetHeight || 361;
-	const scale = Math.min(1, (viewportWidth - 16) / width, (viewportHeight - 16) / height);
+	const isMobile =
+		Session.isTouchDevice ||
+		document.body.classList.contains('mobile-ui-enabled') ||
+		window.matchMedia('(pointer: coarse)').matches;
+	const maxScale = isMobile ? 0.62 : 1;
+	const scale = Math.min(maxScale, (viewportWidth - 16) / width, (viewportHeight - 16) / height);
 	const safeScale = Math.max(0.1, scale);
 
 	host.style.transformOrigin = 'top left';
 	host.style.transform = safeScale < 1 ? `scale(${safeScale})` : '';
-	host.style.left = `${Math.max(0, (viewportWidth - width * safeScale) / 2)}px`;
-	host.style.top = `${Math.max(0, (viewportHeight - height * safeScale) / 2)}px`;
+	const maxLeft = Math.max(0, viewportWidth - width * safeScale);
+	const maxTop = Math.max(0, viewportHeight - height * safeScale);
+	const left = Number.parseFloat(host.style.left);
+	const top = Number.parseFloat(host.style.top);
+	host.style.left = `${Math.max(0, Math.min(Number.isFinite(left) ? left : preferences.x, maxLeft))}px`;
+	host.style.top = `${Math.max(0, Math.min(Number.isFinite(top) ? top : preferences.y, maxTop))}px`;
+}
+
+function setupAutoCombatDrag(titlebar) {
+	const host = component._host;
+	if (!host || !titlebar) return;
+
+	let dragState = null;
+
+	titlebar.addEventListener('pointerdown', event => {
+		if (event.pointerType === 'mouse' && event.button !== 0) return;
+		if (event.target.closest('button')) return;
+
+		event.preventDefault();
+		event.stopPropagation();
+
+		const bounds = host.getBoundingClientRect();
+		const scale = bounds.width / (host.offsetWidth || bounds.width) || 1;
+		const left = Number.parseFloat(host.style.left);
+		const top = Number.parseFloat(host.style.top);
+		dragState = {
+			pointerId: event.pointerId,
+			startX: event.clientX,
+			startY: event.clientY,
+			left: Number.isFinite(left) ? left : 0,
+			top: Number.isFinite(top) ? top : 0,
+			scale
+		};
+		titlebar.setPointerCapture(event.pointerId);
+	});
+
+	titlebar.addEventListener('pointermove', event => {
+		if (!dragState || event.pointerId !== dragState.pointerId) return;
+		event.preventDefault();
+
+		const viewportWidth = window.visualViewport?.width || window.innerWidth;
+		const viewportHeight = window.visualViewport?.height || window.innerHeight;
+		const width = host.offsetWidth || 470;
+		const height = host.offsetHeight || 361;
+		const maxLeft = Math.max(0, viewportWidth - width * dragState.scale);
+		const maxTop = Math.max(0, viewportHeight - height * dragState.scale);
+		const left = dragState.left + (event.clientX - dragState.startX) / dragState.scale;
+		const top = dragState.top + (event.clientY - dragState.startY) / dragState.scale;
+
+		host.style.left = `${Math.max(0, Math.min(left, maxLeft))}px`;
+		host.style.top = `${Math.max(0, Math.min(top, maxTop))}px`;
+	});
+
+	const endDrag = event => {
+		if (!dragState || event.pointerId !== dragState.pointerId) return;
+		dragState = null;
+		const left = Number.parseFloat(host.style.left);
+		const top = Number.parseFloat(host.style.top);
+		if (Number.isFinite(left)) preferences.x = left;
+		if (Number.isFinite(top)) preferences.y = top;
+		preferences.save();
+	};
+
+	titlebar.addEventListener('pointerup', endDrag);
+	titlebar.addEventListener('pointercancel', endDrag);
 }
 
 function onAutoCombatViewportResize() {
-	if (component._host?.style.display !== 'none') centerAutoCombatWindow();
+	if (component._host?.style.display !== 'none') fitAutoCombatWindow();
 }
 
 function isGameplayReady() {
@@ -304,7 +372,7 @@ component.init = function init() {
 
 	// Window Controls
 	root.querySelector('.autocombat-close').addEventListener('click', () => close());
-	this.draggable('.autocombat-titlebar');
+	setupAutoCombatDrag(root.querySelector('.autocombat-titlebar'));
 	window.addEventListener('resize', onAutoCombatViewportResize);
 	window.visualViewport?.addEventListener('resize', onAutoCombatViewportResize);
 
@@ -422,7 +490,7 @@ component.onAppend = function onAppend() {
 	this._host.style.left = `${preferences.x}px`;
 	this._host.style.top = `${preferences.y}px`;
 	this._host.style.display = preferences.show ? '' : 'none';
-	if (preferences.show) centerAutoCombatWindow();
+	if (preferences.show) fitAutoCombatWindow();
 
 	// Apply GRF Backgrounds on panels
 	setGrfBackground(root.querySelector('#ah-panel-default'), 'autohunt/setting_default/bg_default_autohunt.bmp');
@@ -2299,7 +2367,7 @@ function open() {
 	preferences.show = true;
 	preferences.save();
 	component._host.style.display = '';
-	centerAutoCombatWindow();
+	fitAutoCombatWindow();
 	component.focus();
 	const root = component.getRoot();
 	refreshMonsters(root);
@@ -2310,8 +2378,10 @@ function open() {
 
 function close() {
 	preferences.show = false;
-	preferences.x = parseInt(component._host.style.left, 10) || preferences.x;
-	preferences.y = parseInt(component._host.style.top, 10) || preferences.y;
+	const left = Number.parseFloat(component._host.style.left);
+	const top = Number.parseFloat(component._host.style.top);
+	if (Number.isFinite(left)) preferences.x = left;
+	if (Number.isFinite(top)) preferences.y = top;
 	preferences.save();
 	component._host.style.display = 'none';
 }
