@@ -14,7 +14,6 @@
 /**
  * Import dependencies
  */
-import Context from 'Core/Context.js';
 import Camera from 'Renderer/Camera.js';
 import Session from 'Engine/SessionStorage.js';
 import Mouse from 'Controls/MouseEventHandler.js';
@@ -30,8 +29,6 @@ let _processGesture = false;
  * @var {number} save angle and scale value
  */
 let _scale, _angle, _touches, _intersect;
-let _mobileFullscreenRequest = false;
-let _landscapeLockRequested = false;
 let _touchState = null;
 let _rotatingTouch = false;
 const C_TOUCH_SWIPE_THRESHOLD = 14;
@@ -310,87 +307,10 @@ function onTouchMove(event) {
 	}
 }
 
-function updateLandscapeNotice() {
-	document.body.classList.toggle(
-		'mobile-landscape-required',
-		Session.isTouchDevice && window.matchMedia('(orientation: portrait)').matches
-	);
-}
-
-function lockLandscapeOrientation() {
-	if (!Session.isTouchDevice || !Context.isFullScreen()) {
-		_landscapeLockRequested = false;
-		updateLandscapeNotice();
-		return;
-	}
-
-	const orientation = screen.orientation;
-	if (!orientation || typeof orientation.lock !== 'function') {
-		updateLandscapeNotice();
-		return;
-	}
-
-	if (_landscapeLockRequested) {
-		return;
-	}
-
-	_landscapeLockRequested = true;
-	orientation.lock('landscape').catch(error => {
-		_landscapeLockRequested = false;
-		console.warn('[Mobile] Unable to lock the screen to landscape orientation.', error);
-		updateLandscapeNotice();
-	});
-}
-
-function requestMobileFullscreen() {
-	if (!Session.isTouchDevice) {
-		return;
-	}
-
-	if (Context.isFullScreen()) {
-		lockLandscapeOrientation();
-		return;
-	}
-
-	if (_mobileFullscreenRequest) {
-		return;
-	}
-
-	const root = document.documentElement;
-	const requestFullscreen =
-		root.requestFullscreen ||
-		root.mozRequestFullScreen ||
-		root.webkitRequestFullscreen;
-
-	if (!requestFullscreen) {
-		updateLandscapeNotice();
-		return;
-	}
-
-	_mobileFullscreenRequest = true;
-	const result = requestFullscreen.call(root);
-	if (result && typeof result.then === 'function') {
-		result.then(
-			() => {
-				_mobileFullscreenRequest = false;
-				lockLandscapeOrientation();
-			},
-			error => {
-				_mobileFullscreenRequest = false;
-				console.warn('[Mobile] Unable to enter fullscreen for landscape orientation.', error);
-				updateLandscapeNotice();
-			}
-		);
-	} else {
-		_mobileFullscreenRequest = false;
-	}
-}
-
 function enableMobileModeForCoarsePointer() {
 	if (window.matchMedia('(pointer: coarse)').matches) {
 		Session.isTouchDevice = true;
 		Camera.lockZoomForMobile();
-		updateLandscapeNotice();
 	}
 }
 
@@ -400,21 +320,12 @@ enableMobileModeForCoarsePointer();
 function touchDevice() {
 	Session.isTouchDevice = true;
 	Camera.lockZoomForMobile();
-	updateLandscapeNotice();
-	requestMobileFullscreen();
 
 	if (Session.Playing) {
 		MobileUI.show();
 	}
 }
 window.addEventListener('touchstart', touchDevice, { once: true });
-window.addEventListener('touchstart', requestMobileFullscreen, { passive: true });
-window.addEventListener('resize', updateLandscapeNotice);
-window.addEventListener('orientationchange', updateLandscapeNotice);
-document.addEventListener('fullscreenchange', () => {
-	_mobileFullscreenRequest = false;
-	lockLandscapeOrientation();
-});
 
 // Touch controls
 window.addEventListener('touchstart', onTouchStart, { passive: false });
