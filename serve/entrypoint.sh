@@ -56,6 +56,20 @@ replace_conf() {
 
 cd /rathena
 
+# Allow claiming a roulette prize as soon as the server has selected it.
+roulette_source=src/map/clif.cpp
+if ! grep -q '^void clif_parse_roulette_item' "$roulette_source"; then
+	echo "Could not find the roulette prize handler in $roulette_source" >&2
+	exit 1
+fi
+sed -i '/^void clif_parse_roulette_item/,/^}/{
+/sd->roulette.tick.*gettick()/,+2d
+}' "$roulette_source"
+if sed -n '/^void clif_parse_roulette_item/,/^}/p' "$roulette_source" | grep -q 'sd->roulette.tick'; then
+	echo "Failed to remove the roulette prize cooldown in $roulette_source" >&2
+	exit 1
+fi
+
 replace_conf conf/inter_athena.conf login_server_ip "$db_host"
 replace_conf conf/inter_athena.conf ipban_db_ip "$db_host"
 replace_conf conf/inter_athena.conf char_server_ip "$db_host"

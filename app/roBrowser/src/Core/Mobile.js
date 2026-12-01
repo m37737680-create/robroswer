@@ -114,7 +114,11 @@ function isNativeUiTouch(event) {
 	return path.some(
 		node =>
 			node instanceof HTMLElement &&
-			(node.id === 'ChatBox' || node.id === 'AutoCombat' || node.classList.contains('autoCombatIcon'))
+			(node.id === 'ChatBox' ||
+				node.id === 'AutoCombat' ||
+				node.id === 'Roulette' ||
+				node.classList.contains('autoCombatIcon') ||
+				node.classList.contains('rouletteIcon'))
 	);
 }
 

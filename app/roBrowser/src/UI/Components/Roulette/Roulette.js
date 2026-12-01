@@ -12,6 +12,7 @@ import DB from 'DB/DBManager.js';
 import Client from 'Core/Client.js';
 import Preferences from 'Core/Preferences.js';
 import Renderer from 'Renderer/Renderer.js';
+import ItemInfo from 'UI/Components/ItemInfo/ItemInfo.js';
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import Network from 'Network/NetworkManager.js';
@@ -19,6 +20,8 @@ import PACKET from 'Network/PacketStructure.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import htmlText from './Roulette.html?raw';
 import cssText from './Roulette.css?raw';
+
+const hasTouchInput = navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
 
 /**
  * Create Component
@@ -89,6 +92,7 @@ const _rouletteInfo = {
 let _isSpinning = false;
 let _spinRequestPending = false;
 let _receiveRequestPending = false;
+let _hasClaimablePrize = false;
 let _spinRequestTimeout = null;
 let _receiveRequestTimeout = null;
 let _spinAnimationTimeout = null;
@@ -249,6 +253,7 @@ Roulette.onOpen = function onOpen(pkt) {
 		_rouletteInfo.silverPoint = pkt.silverPoint || 0;
 		_rouletteInfo.bronzePoint = pkt.bronzePoint || 0;
 		_rouletteInfo.additionItemID = pkt.additionItemID || 0;
+		_hasClaimablePrize = Number(pkt.idx) >= 0;
 	}
 
 	const help = this.getRoot().querySelector('.roulette-help');
@@ -258,6 +263,14 @@ Roulette.onOpen = function onOpen(pkt) {
 	this._host.style.display = '';
 	positionRouletteWindow();
 	this.generateWheelSlots();
+	if (_hasClaimablePrize && _rouletteInfo.step >= 0) {
+		const resultIndex = _rouletteInfo.items.findIndex(
+			item =>
+				Number(item.row) === Number(_rouletteInfo.step) &&
+				Number(item.position) === Number(_rouletteInfo.idx)
+		);
+		if (resultIndex >= 0) this.showResult(resultIndex);
+	}
 	this.updateUI();
 	this.focus();
 };
@@ -316,9 +329,19 @@ Roulette.onRouletteInfo = function onRouletteInfo(pkt) {
 				missingItemIds
 			);
 		}
+
+		if (_hasClaimablePrize && _rouletteInfo.step >= 0) {
+			const resultIndex = _rouletteInfo.items.findIndex(
+				item =>
+					Number(item.row) === Number(_rouletteInfo.step) &&
+					Number(item.position) === Number(_rouletteInfo.idx)
+			);
+			if (resultIndex >= 0) this.showResult(resultIndex);
+		}
 	}
 
 	Roulette.generateWheelSlots();
+	Roulette.updateUI();
 };
 
 /**
@@ -347,7 +370,10 @@ Roulette.updateUI = function updateUI() {
 	root.querySelector('.bronze-points').textContent = String(_rouletteInfo.bronzePoint);
 
 	const btnReceive = root.querySelector('.btn-claim');
-	if (btnReceive) btnReceive.disabled = _receiveRequestPending;
+	if (btnReceive) {
+		btnReceive.disabled =
+			!_hasClaimablePrize || _isSpinning || _spinRequestPending || _receiveRequestPending;
+	}
 };
 
 function getRouletteItemId(item) {
@@ -380,13 +406,70 @@ function getPyramidPosition(index, item) {
 	return { row: 7, column: 1 };
 }
 
+function showRouletteItemTooltip(element, itemName) {
+	const root = Roulette.getRoot();
+	const container = root.querySelector('.roulette-container');
+	const tooltip = root.querySelector('.roulette-item-tooltip');
+	if (!container || !tooltip) return;
+
+	tooltip.textContent = itemName;
+	tooltip.hidden = false;
+
+	const containerRect = container.getBoundingClientRect();
+	const itemRect = element.getBoundingClientRect();
+	const scaleX = containerRect.width / (container.offsetWidth || containerRect.width);
+	const scaleY = containerRect.height / (container.offsetHeight || containerRect.height);
+	const left =
+		(itemRect.left + itemRect.width / 2 - containerRect.left) / scaleX - tooltip.offsetWidth / 2;
+	const top = (itemRect.top - containerRect.top) / scaleY - tooltip.offsetHeight - 4;
+
+	tooltip.style.left = `${Math.max(0, Math.min(left, container.clientWidth - tooltip.offsetWidth))}px`;
+	tooltip.style.top = `${Math.max(0, top)}px`;
+}
+
+function hideRouletteItemTooltip() {
+	const tooltip = Roulette.getRoot().querySelector('.roulette-item-tooltip');
+	if (tooltip) tooltip.hidden = true;
+}
+
+function showRouletteItemInfo(itemId, itemInfo) {
+	if (ItemInfo.uid === itemId) {
+		ItemInfo.remove();
+		return;
+	}
+
+	ItemInfo.append();
+	ItemInfo.uid = itemId;
+	ItemInfo.setItem({
+		ITID: itemId,
+		IsIdentified: true,
+		type: itemInfo.type
+	});
+}
+
 function setRouletteItemImage(element, itemId) {
 	if (!itemId) return;
 
-	const itemInfo = DB.getItemInfo(Number(itemId));
+	const normalizedItemId = Number(itemId);
+	const itemInfo = DB.getItemInfo(normalizedItemId);
 	const itemName =
 		itemInfo?.identifiedDisplayName || itemInfo?.unidentifiedDisplayName || `Item ${itemId}`;
-	element.title = `${itemName} (#${itemId})`;
+	element.setAttribute('aria-label', itemName);
+	element.onmouseenter = () => showRouletteItemTooltip(element, itemName);
+	element.onmouseleave = hideRouletteItemTooltip;
+	element.oncontextmenu = event => {
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		showRouletteItemInfo(normalizedItemId, itemInfo);
+	};
+	element.onclick = hasTouchInput
+		? event => {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				hideRouletteItemTooltip();
+				showRouletteItemInfo(normalizedItemId, itemInfo);
+			}
+		: null;
 	const resourceName =
 		itemInfo && (itemInfo.identifiedResourceName || itemInfo.unidentifiedResourceName);
 	if (!resourceName) {
@@ -418,6 +501,7 @@ Roulette.generateWheelSlots = function generateWheelSlots() {
 	if (!wheelSlots) {
 		return;
 	}
+	hideRouletteItemTooltip();
 	wheelSlots.innerHTML = '';
 	wheelSlots.style.transform = '';
 
@@ -458,23 +542,18 @@ Roulette.startSpin = function startSpin(resultIndex) {
 
 	_isSpinning = true;
 	const root = this.getRoot();
-	const btnSpin = root.querySelector('.btn-spin');
-	if (btnSpin) {
-		btnSpin.disabled = true;
-	}
+	this.updateUI();
 
 	const wheelSlots = root.querySelector('.wheel-slots');
 	if (!wheelSlots) {
 		_isSpinning = false;
-		if (btnSpin) {
-			btnSpin.disabled = false;
-		}
+		this.updateUI();
 		return;
 	}
 	const slots = Array.from(wheelSlots.querySelectorAll('.wheel-slot'));
 	if (!slots.length) {
 		_isSpinning = false;
-		if (btnSpin) btnSpin.disabled = false;
+		this.updateUI();
 		return;
 	}
 
@@ -492,8 +571,8 @@ Roulette.startSpin = function startSpin(resultIndex) {
 			slots[normalizedIndex].classList.add('winner');
 			_spinAnimationTimeout = null;
 			_isSpinning = false;
-			if (btnSpin) btnSpin.disabled = false;
 			Roulette.showResult(resultIndex);
+			Roulette.updateUI();
 			return;
 		}
 
@@ -514,6 +593,8 @@ Roulette.showResult = function showResult(resultIndex) {
 		return;
 	}
 	resultDisplay.style.backgroundImage = '';
+	resultDisplay.title = '';
+	resultDisplay.oncontextmenu = null;
 
 	const item = _rouletteInfo.items[Number(resultIndex)];
 	setRouletteItemImage(resultDisplay, getRouletteItemId(item));
@@ -526,12 +607,14 @@ Roulette.onResult = function onResult(pkt) {
 	_spinRequestPending = false;
 	clearTimeout(_spinRequestTimeout);
 	_spinRequestTimeout = null;
-	if (pkt.result !== 0) {
+	if (pkt.result !== 0 && pkt.result !== 3) {
+		_hasClaimablePrize = false;
 		console.error(`[Roulette] Spin request failed (${pkt.result}).`);
 		this.updateUI();
 		return;
 	}
 
+	_hasClaimablePrize = Number(pkt.idx) >= 0;
 	if (pkt.step !== undefined) {
 		_rouletteInfo.step = pkt.step;
 	}
@@ -568,8 +651,13 @@ Roulette.onItemReceived = function onItemReceived(pkt) {
 	_receiveRequestTimeout = null;
 	if (pkt.result === 0) {
 		_rouletteInfo.additionItemID = 0;
+		_hasClaimablePrize = false;
+		_rouletteInfo.idx = -1;
 		const resultDisplay = this.getRoot().querySelector('.result-item');
-		if (resultDisplay) resultDisplay.style.backgroundImage = '';
+		if (resultDisplay) {
+			resultDisplay.style.backgroundImage = '';
+			resultDisplay.title = '';
+		}
 	}
 	Roulette.updateUI();
 };
@@ -578,7 +666,12 @@ Roulette.onItemReceived = function onItemReceived(pkt) {
  * Request to receive the roulette item
  */
 Roulette.requestReceiveItem = function requestReceiveItem(condition) {
-	if (_receiveRequestPending) {
+	if (
+		_receiveRequestPending ||
+		!_hasClaimablePrize ||
+		_isSpinning ||
+		_spinRequestPending
+	) {
 		return;
 	}
 

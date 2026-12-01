@@ -15755,7 +15755,7 @@ PACKET.CZ.REQ_ROULETTE_INFO.prototype.build = function () {
 
 // 0xA1C - ZC_ACK_ROULETTE_INFO (roulette item list)
 PACKET.ZC.ACK_ROULETTE_INFO = function PACKET_ZC_ACK_ROULETTE_INFO(fp, end) {
-	fp.readUShort(); // 2 bytes - packet length
+	// NetworkManager consumes the packet length before invoking this variable-size parser.
 	this.serial = fp.readULong(); // 4 bytes - RouletteSerial
 	this.items = [];
 	const has32BitItemId = PACKETVER.value >= 20180511;
