@@ -1,5 +1,8 @@
-FROM nginx:1.17.4-alpine
+FROM nginx/nginx-unprivileged:alpine3.24
 
-RUN rm /etc/nginx/conf.d/default.conf
-COPY ./nginx.conf /etc/nginx/conf.d
-RUN chmod -R 775 /etc/nginx/*
+RUN rm -f /etc/nginx/conf.d/default.conf
+COPY ./nginx.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 8080
+
+USER 101:101

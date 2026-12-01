@@ -3,10 +3,16 @@ set -u
 
 echo "Importing FluxCP schemas..."
 
+mysql_client() {
+	MYSQL_PWD="${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}" \
+		mysql -h"${MYSQL_HOST:?MYSQL_HOST is required}" \
+		-u"${MYSQL_USER:?MYSQL_USER is required}" "$@"
+}
+
 for schema_file in /fluxcp-schemas/logindb/*.sql /fluxcp-schemas/charmapdb/*.sql; do
     [ -f "$schema_file" ] || continue
     echo "Importing FluxCP schema: $schema_file"
-    mysql -h"$MYSQL_HOST" -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < "$schema_file" || \
+    mysql_client "$MYSQL_DATABASE" < "$schema_file" || \
         echo "Skipping incompatible FluxCP schema update: $schema_file"
 done
 
@@ -15,11 +21,11 @@ ensure_column() {
     column="$2"
     definition="$3"
 
-    exists="$(mysql -h"$MYSQL_HOST" -uroot -p"$MYSQL_ROOT_PASSWORD" -N \
+    exists="$(mysql_client -N \
         -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema='$MYSQL_DATABASE' AND table_name='$table' AND column_name='$column';")"
     if [ "$exists" = "0" ]; then
         echo "Adding missing FluxCP column: $table.$column"
-        mysql -h"$MYSQL_HOST" -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" \
+        mysql_client "$MYSQL_DATABASE" \
             -e "ALTER TABLE \`$table\` ADD \`$column\` $definition;"
     fi
 }

@@ -1,23 +1,27 @@
-services: 
+x-container-security: &container-security
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  init: true
+
+services:
 
   # Emulador
-  serve: 
+  serve:
+    <<: *container-security
     build: serve
     container_name: ro-ragnarok-serve
     restart: always
-    tty: true
+    user: "1001:1001"
     working_dir: /rathena
-    # SEMPRE QUE REINICIAR O CONTAINER IRAR BUIDAR O EMULADOR  
     volumes:
-      # LEMBRAR SUBISTITUIR O NOME <EMULADOR> PARA A PASTE DO SEU SERVER
-      - ./serve/rathena:/rathena
+      - ./serve/rathena:/source/rathena:ro
+      - rathena-build:/rathena
       - ./db/sql-files:/db-sql-files:ro
       - ./serve/pre-import.sh:/pre-import.sh:ro
       - ./serve/20-fluxcp-schemas.sh:/20-fluxcp-schemas.sh:ro
-    # entrypoint: ./entrypoint.sh 20141022
-    # TESTAR UM HEXED
-    # versione client/server: 20141022
-    # non funziona 20250604
+      - ./FluxCP/data/schemas:/fluxcp-schemas:ro
     entrypoint: ["/usr/local/bin/rathena-entrypoint"]
 
     environment:
@@ -28,7 +32,6 @@ services:
       MYSQL_DATABASE: ${GAME_DB_NAME}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       GAME_HOST: serve
       RATHENA_BIND_IP: ${RATHENA_BIND_IP}
     networks:
@@ -38,15 +41,15 @@ services:
         condition: service_healthy
       
   db:
+    <<: *container-security
     build: db
     container_name: ro-ragnarok-db
     restart: always
-    tty: true
+    user: "1000:999"
 
     volumes:
       - ./db/dbdata:/var/lib/mysql
-      - ./db/sql-files:/docker-entrypoint-initdb.d
-#      - ./FluxCP/data/schemas:/fluxcp-schemas:ro
+      - ./db/sql-files:/docker-entrypoint-initdb.d:ro
       # - ./db/log:/var/log/mysql
     environment:
       MYSQL_DATABASE: ${GAME_DB_NAME}
@@ -54,7 +57,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${MYSQL_USER}", "-p${MYSQL_PASSWORD}"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -63,8 +66,10 @@ services:
 
   # RoBrawser
   app:
+    <<: *container-security
     build: app
     container_name: ro-browser-Brawser
+    user: "${APP_UID:-1001}:${APP_GID:-1001}"
     environment:
       GAME_HOST: serve
       WEB_PORT: ${WEB_PORT}
@@ -81,6 +86,7 @@ services:
       - ragnarok-app-network
 
   renewal:
+    <<: *container-security
     build: app/roBrowser
     container_name: ro-browser-renewal
     restart: always
@@ -88,6 +94,7 @@ services:
 
       PACKETVER: "${PACKETVER}"
       RENEWAL: "${RENEWAL}"
+      RO_PROXY_TARGET: docker
 
       # Necessarie per renewal-entrypoint
       GAME_HOST: "serve"
@@ -106,15 +113,18 @@ services:
     networks:
       - ragnarok-app-network
     depends_on:
-      - nginx
+      nginx:
+        condition: service_started
+      wsproxy:
+        condition: service_healthy
 
   nginx:
+    <<: *container-security
     build: nginx
     container_name: ro-browser-nginx
     restart: always
-    tty: true
     ports:
-      - "${WEB_PORT}:80"
+      - "${WEB_PORT}:8080"
     environment:
       GAME_HOST: serve
       WEB_PORT: ${WEB_PORT}
@@ -122,18 +132,19 @@ services:
       LOGIN_PORT: ${LOGIN_PORT}
       PACKETVER: ${PACKETVER}
     volumes:
-      - ./app/roBrowser:/var/www/roBrowser
+      - ./app/roBrowser:/var/www/roBrowser:ro
     networks:
       - ragnarok-app-network
     depends_on:
       - app
 
   fluxcp:
+    <<: *container-security
     build: FluxCP
     container_name: ro-fluxcp
     restart: always
     ports:
-      - "${FLUXCP_PORT}:80"
+      - "${FLUXCP_PORT}:8080"
     environment:
       FLUX_DB_HOST: db
       FLUX_DB_PORT: ${DB_PORT}
@@ -151,6 +162,8 @@ services:
       FLUX_FORCE_HTTPS: ${FLUX_FORCE_HTTPS}
       FLUX_REQUIRE_OWNERSHIP: ${FLUX_REQUIRE_OWNERSHIP}
       CLIENT_PUBLIC_HOST: ${CLIENT_PUBLIC_HOST}
+    volumes:
+      - fluxcp-schema-versions:/var/www/html/data/logs/schemas
 #    volumes:
 #      - ./FluxCP:/var/www/html
     networks:
@@ -160,13 +173,22 @@ services:
         condition: service_healthy
 
   wsproxy:
-    # image: node:18
+    <<: *container-security
     build: wsproxy
     container_name: ro-browser-wsproxy
     restart: always
-    tty: true
-    command: >
-      bash -c "wsproxy -a serve:${LOGIN_PORT},serve:${CHAR_PORT},serve:${MAP_PORT}"
+    environment:
+      GAME_HOST: serve
+      WSPROXY_PORT: ${WSPROXY_PORT}
+      LOGIN_PORT: ${LOGIN_PORT}
+      CHAR_PORT: ${CHAR_PORT}
+      MAP_PORT: ${MAP_PORT}
+    command: ["node", "server.js"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.WSPROXY_PORT+'/healthz').then(response => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       - ragnarok-app-network
     depends_on:
@@ -176,21 +198,25 @@ services:
         condition: service_started
 
   phpmyadmin:
-    image: phpmyadmin
+    <<: *container-security
+    build: phpmyadmin
     container_name: phpmyadmin
     restart: always
     ports:
-      - "${PHPMYADMIN_PORT}:80"
+      - "${PHPMYADMIN_BIND_ADDRESS:-127.0.0.1}:${PHPMYADMIN_PORT}:8080"
     environment:
-      PMA_ARBITRARY: "1"
       PMA_HOST: db
-      MYSQL_USERNAME: ${MYSQL_USER}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      PMA_PORT: ${DB_PORT}
     depends_on: 
-      - db
+      db:
+        condition: service_healthy
     networks:
       - ragnarok-app-network
                         
 networks:
   ragnarok-app-network:
     driver: bridge
+
+volumes:
+  rathena-build:
+  fluxcp-schema-versions:

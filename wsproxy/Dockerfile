@@ -1,6 +1,16 @@
-FROM node:18
+FROM node:26-trixie-slim
 
-RUN npm install wsproxy -g
+WORKDIR /opt/wsproxy
 
-# EXPOSE 5121 6121 6900 5999
-# ENTRYPOINT ["yarn", "prod"]
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev \
+	&& npm cache clean --force \
+	&& chown -R node:node /opt/wsproxy
+
+COPY --chown=node:node server.js ./server.js
+
+ENV PATH="/opt/wsproxy/node_modules/.bin:${PATH}"
+
+EXPOSE 5999
+
+USER node

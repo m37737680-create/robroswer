@@ -181,7 +181,7 @@ class Flux_Athena {
 		$this->serverName      = $charMapConfig->getServerName();
 		$this->expRates        = $charMapConfig->getExpRates()->toArray();
 		$this->dropRates       = $charMapConfig->getDropRates()->toArray();
-		$this->isRenewal       = (boolean)$charMapConfig->getRenewal();
+		$this->isRenewal       = (bool)$charMapConfig->getRenewal();
 		$this->maxCharSlots    = (int)$charMapConfig->getMaxCharSlots();
 		$this->dateTimezone    = $charMapConfig->getDateTimezone();
 		$this->charMapDatabase = $charMapConfig->getDatabase();

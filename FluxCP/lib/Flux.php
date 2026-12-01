@@ -599,6 +599,10 @@ class Flux {
 	{
 		$registry = &self::$loginAthenaGroupRegistry;
 
+		if ($serverName === null) {
+			$serverName = '';
+		}
+
 		if (array_key_exists($serverName, $registry) && $registry[$serverName] instanceOf Flux_LoginAthenaGroup) {
 			return $registry[$serverName];
 		}

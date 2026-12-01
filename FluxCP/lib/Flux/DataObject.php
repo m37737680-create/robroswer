@@ -36,7 +36,7 @@ class Flux_DataObject {
 	 * @param array $default Default values
 	 * @access public
 	 */ 
-	public function __construct(array $data = null, $defaults = array())
+	public function __construct(?array $data = null, $defaults = array())
 	{
 		if (array_key_exists('dbconfig', $defaults) && $defaults['dbconfig'] instanceOf Flux_Config) {
 			$this->_dbConfig = $defaults['dbconfig'];

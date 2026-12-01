@@ -41,7 +41,7 @@
 		}
 
 		$filter = ini_get('magic_quotes_gpc') ? stripslashes($_POST['filter']) : $_POST['filter'];
-		$filter = utf8_decode('/'. $filter. '/i');
+		$filter = Client::decodeClientPath('/'. $filter. '/i');
 		$list   = Client::search($filter);
 
 		die( implode("\n", $list) );
@@ -61,7 +61,7 @@
 	$requestUri = isset($_GET['request']) && is_string($_GET['request'])
 		? $_GET['request']
 		: $_SERVER['REQUEST_URI'];
-	$path      = str_replace('\\', '/', utf8_decode(urldecode($requestUri)));
+	$path      = str_replace('\\', '/', Client::decodeClientPath(urldecode($requestUri)));
 	$path      = preg_replace('/\?.*/', '', $path); // remove query
 	$path      = preg_replace('#^.*?/client/#i', '', $path);
 	$path      = ltrim($path, '/');
@@ -82,7 +82,14 @@
 	// File not found, end.
 	if ($file === false) {
 		Debug::write('Failed, file not found...', 'error');
-		Debug::output();
+		http_response_code(404);
+		header('Cache-Control: no-store');
+		if (Debug::isEnable()) {
+			Debug::output();
+		}
+		header('Content-Type: text/plain; charset=UTF-8');
+		echo 'Client resource not found.';
+		exit();
 	}
 	else {
 		Debug::write('Success !', 'success');

@@ -7,8 +7,8 @@ import uiCssHmrPlugin from './vite/csshotreload.plugin.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const isDocker = process.env.RO_PROXY_TARGET === 'docker';
-const webTarget = isDocker ? 'http://serve:80' : 'http://127.0.0.1:8888';
-const remoteClientTarget = isDocker ? 'http://nginx:80' : 'http://127.0.0.1:8080';
+const webTarget = isDocker ? 'http://serve:8888' : 'http://127.0.0.1:8888';
+const remoteClientTarget = isDocker ? 'http://nginx:8080' : 'http://127.0.0.1:8080';
 const configuredPublicHost = process.env.CLIENT_PUBLIC_HOST || '';
 const publicHostForVite = configuredPublicHost
 	.replace(/^[a-z]+:\/\//i, '')

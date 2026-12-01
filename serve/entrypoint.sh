@@ -6,9 +6,8 @@ packetver="${PACKETVER:-20211103}"
 renewal="${RENEWAL:-true}"
 db_host="${MYSQL_HOST:-db}"
 db_name="${GAME_DB_NAME:-ragnarok}"
-db_user="${MYSQL_USER:-ragnarok}"
-db_password="${MYSQL_PASSWORD:-ragnarok}"
-db_root_password="${MYSQL_ROOT_PASSWORD:-ragnarok}"
+db_user="${MYSQL_USER:?MYSQL_USER is required}"
+db_password="${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}"
 server_host="${GAME_HOST:-serve}"
 bind_ip="${RATHENA_BIND_IP:-serve}"
 
@@ -51,8 +50,22 @@ replace_conf() {
 	local file="$1"
 	local key="$2"
 	local value="$3"
-	sed -i -E "s|^[[:space:]]*(//[[:space:]]*)?${key}:[[:space:]].*$|${key}: ${value}|" "$file"
+	local escaped_value
+	escaped_value="$(printf '%s' "$value" | sed 's/[\\&|]/\\&/g')"
+	sed -i -E "s|^[[:space:]]*(//[[:space:]]*)?${key}:[[:space:]].*$|${key}: ${escaped_value}|" "$file"
 }
+
+rsync -a --delete --no-owner --no-group --chmod=u+rwX \
+	--exclude='.git/' \
+	--exclude='/conf??????/' \
+	--exclude='*.o' \
+	--exclude='*.d' \
+	--exclude='*.pid' \
+	--exclude='char-server' \
+	--exclude='login-server' \
+	--exclude='map-server' \
+	--exclude='web-server' \
+	/source/rathena/ /rathena/
 
 cd /rathena
 
@@ -70,12 +83,46 @@ if sed -n '/^void clif_parse_roulette_item/,/^}/p' "$roulette_source" | grep -q 
 	exit 1
 fi
 
+npc_selllist_source=src/map/npc.cpp
+npc_selllist_buffers='char option_id[NAME_LENGTH + 8], option_val[NAME_LENGTH + 8], option_param[NAME_LENGTH + 8];'
+if ! grep -Fq 'char option_id[NAME_LENGTH], option_val[NAME_LENGTH], option_param[NAME_LENGTH];' "$npc_selllist_source"; then
+	if ! grep -Fq "$npc_selllist_buffers" "$npc_selllist_source"; then
+		echo "Could not find the NPC sell-list buffers in $npc_selllist_source" >&2
+		exit 1
+	fi
+else
+	sed -i 's/char option_id\[NAME_LENGTH\], option_val\[NAME_LENGTH\], option_param\[NAME_LENGTH\];/char option_id[NAME_LENGTH + 8], option_val[NAME_LENGTH + 8], option_param[NAME_LENGTH + 8];/' "$npc_selllist_source"
+fi
+
+if ! grep -Fq "$npc_selllist_buffers" "$npc_selllist_source"; then
+	echo "Failed to expand the NPC sell-list buffers in $npc_selllist_source" >&2
+	exit 1
+fi
+
 replace_conf conf/inter_athena.conf login_server_ip "$db_host"
+replace_conf conf/inter_athena.conf login_server_id "$db_user"
+replace_conf conf/inter_athena.conf login_server_pw "$db_password"
+replace_conf conf/inter_athena.conf login_server_db "$db_name"
 replace_conf conf/inter_athena.conf ipban_db_ip "$db_host"
+replace_conf conf/inter_athena.conf ipban_db_id "$db_user"
+replace_conf conf/inter_athena.conf ipban_db_pw "$db_password"
+replace_conf conf/inter_athena.conf ipban_db_db "$db_name"
 replace_conf conf/inter_athena.conf char_server_ip "$db_host"
+replace_conf conf/inter_athena.conf char_server_id "$db_user"
+replace_conf conf/inter_athena.conf char_server_pw "$db_password"
+replace_conf conf/inter_athena.conf char_server_db "$db_name"
 replace_conf conf/inter_athena.conf map_server_ip "$db_host"
+replace_conf conf/inter_athena.conf map_server_id "$db_user"
+replace_conf conf/inter_athena.conf map_server_pw "$db_password"
+replace_conf conf/inter_athena.conf map_server_db "$db_name"
 replace_conf conf/inter_athena.conf web_server_ip "$db_host"
+replace_conf conf/inter_athena.conf web_server_id "$db_user"
+replace_conf conf/inter_athena.conf web_server_pw "$db_password"
+replace_conf conf/inter_athena.conf web_server_db "$db_name"
 replace_conf conf/inter_athena.conf log_db_ip "$db_host"
+replace_conf conf/inter_athena.conf log_db_id "$db_user"
+replace_conf conf/inter_athena.conf log_db_pw "$db_password"
+replace_conf conf/inter_athena.conf log_db_db "$db_name"
 replace_conf conf/char_athena.conf login_ip "$server_host"
 replace_conf conf/char_athena.conf bind_ip "$bind_ip"
 replace_conf conf/char_athena.conf char_ip "$server_host"
@@ -120,9 +167,8 @@ export MYSQL_HOST="$db_host"
 export MYSQL_DATABASE="$db_name"
 export MYSQL_USER="$db_user"
 export MYSQL_PASSWORD="$db_password"
-export MYSQL_ROOT_PASSWORD="$db_root_password"
 
-until mysql -h"$db_host" -uroot -p"$db_root_password" -e "SELECT 1" > /dev/null 2>&1; do
+until MYSQL_PWD="$db_password" mysql -h"$db_host" -u"$db_user" -e "SELECT 1" > /dev/null 2>&1; do
 	echo "Waiting for database to be ready..."
 	sleep 2
 done

@@ -3,14 +3,21 @@ set -e
 
 DB_HOST="${MYSQL_HOST:-db}"
 DB_NAME="${MYSQL_DATABASE:-ragnarok}"
-DB_USER="${MYSQL_USER:-ragnarok}"
-DB_PASSWORD="${MYSQL_PASSWORD:-ragnarok}"
+DB_USER="${MYSQL_USER:?MYSQL_USER is required}"
+DB_PASSWORD="${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}"
 GAME_MODE="${GAME_MODE:-renewal}"
-DB_ROOT_PASSWORD="${MYSQL_ROOT_PASSWORD:-ragnarok}"
 SQL_FILES_DIR="/rathena/sql-files"
 DB_SQL_FILES_DIR="/db-sql-files"
 
-until mysqladmin ping -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" --silent; do
+mysql_client() {
+    MYSQL_PWD="$DB_PASSWORD" mysql -h"$DB_HOST" -u"$DB_USER" "$@"
+}
+
+mysqladmin_client() {
+    MYSQL_PWD="$DB_PASSWORD" mysqladmin -h"$DB_HOST" -u"$DB_USER" "$@"
+}
+
+until mysqladmin_client ping --silent; do
     sleep 2
 done
 
@@ -29,12 +36,12 @@ build_yaml2sql() {
 
 table_rows() {
     table="$1"
-    exists="$(mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" -N \
+    exists="$(mysql_client -N \
         -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='$DB_NAME' AND table_name='$table';")"
     if [ "$exists" = "0" ]; then
         echo ""
     else
-        mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" "$DB_NAME" -N \
+        mysql_client "$DB_NAME" -N \
             -e "SELECT COUNT(*) FROM \`$table\`;"
     fi
 }
@@ -49,7 +56,7 @@ ensure_table_schema() {
             return 1
         fi
         echo "Creating missing database table $table from $schema_file"
-        mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" "$DB_NAME" < "$schema_file"
+        mysql_client "$DB_NAME" < "$schema_file"
     fi
 }
 
@@ -73,14 +80,14 @@ if [ "$GAME_MODE" = "renewal" ]; then
         build_yaml2sql "-DCONVERT_ALL"
     fi
 
-    ai_width="$(mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" -N \
+    ai_width="$(mysql_client -N \
         -e "SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.columns WHERE table_schema='$DB_NAME' AND table_name='mob_db_re' AND column_name='ai';")"
     if [ -z "$ai_width" ]; then
         echo "Renewal table mob_db_re.ai is missing" >&2
         exit 1
     fi
     if [ "$ai_width" -lt 50 ]; then
-        mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" "$DB_NAME" \
+        mysql_client "$DB_NAME" \
             -e "ALTER TABLE mob_db_re MODIFY ai VARCHAR(50) DEFAULT NULL;"
     fi
 fi
@@ -91,7 +98,7 @@ import_if_empty() {
     rows="$(table_rows "$table")"
     if [ -z "$rows" ] || [ "$rows" = "0" ]; then
         for sql_file in "$@"; do
-            mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" "$DB_NAME" < "/rathena/sql-files/$sql_file"
+            mysql_client "$DB_NAME" < "/rathena/sql-files/$sql_file"
         done
     fi
 }
@@ -119,7 +126,7 @@ import_generated_data_if_incomplete() {
         for sql_file in "$@"; do
             grep '^REPLACE INTO' "$SQL_FILES_DIR/$sql_file" |
                 sed 's/^REPLACE INTO/INSERT IGNORE INTO/' |
-                mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" "$DB_NAME"
+                mysql_client "$DB_NAME"
         done
     fi
 }
@@ -129,7 +136,7 @@ if [ "$GAME_MODE" = "renewal" ]; then
         item_db_re_usable.sql item_db_re_equip.sql item_db_re_etc.sql
     import_generated_data_if_incomplete mob_db_re mob_db_re.sql
 
-    mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" "$DB_NAME" <<'SQL'
+    mysql_client "$DB_NAME" <<'SQL'
 CREATE TABLE IF NOT EXISTS `robrowser_sql_imports` (
     `file_name` varchar(255) NOT NULL,
     `sha256` char(64) NOT NULL,
@@ -148,12 +155,12 @@ SQL
         fi
 
         file_hash="$(sha256sum "$statements" | cut -d ' ' -f 1)"
-        imported_hash="$(mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" "$DB_NAME" -N \
+        imported_hash="$(mysql_client "$DB_NAME" -N \
             -e "SELECT sha256 FROM robrowser_sql_imports WHERE file_name='$file_name';")"
         if [ "$file_hash" != "$imported_hash" ]; then
             echo "Importing Renewal SQL data from $file_name"
-            mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" "$DB_NAME" < "$statements"
-            mysql -h"$DB_HOST" -uroot -p"$DB_ROOT_PASSWORD" "$DB_NAME" \
+            mysql_client "$DB_NAME" < "$statements"
+            mysql_client "$DB_NAME" \
                 -e "REPLACE INTO robrowser_sql_imports (file_name, sha256) VALUES ('$file_name', '$file_hash');"
         fi
         rm -f "$statements"

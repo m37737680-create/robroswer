@@ -10,6 +10,32 @@
 final class Client
 {
 	/**
+	 * Convert browser URLs to the byte encoding used by the legacy client tables.
+	 */
+	static public function decodeClientPath($path)
+	{
+		$decoded = iconv('UTF-8', 'CP1252', $path);
+		if ($decoded === false) {
+			throw new RuntimeException('Client path is not valid UTF-8/Windows-1252 text.');
+		}
+
+		return $decoded;
+	}
+
+	/**
+	 * Convert a legacy client path to a UTF-8 filesystem path.
+	 */
+	static public function encodeClientPath($path)
+	{
+		$encoded = iconv('CP1252', 'UTF-8', $path);
+		if ($encoded === false) {
+			throw new RuntimeException('Client path cannot be converted to UTF-8.');
+		}
+
+		return $encoded;
+	}
+
+	/**
 	 * @var {string} client path
 	 */
 	static public $path = '';
@@ -96,7 +122,7 @@ final class Client
 	{
 		$local_path         = self::$path;
 		$local_path        .= str_replace('\\', '/', $path );
-		$local_pathEncoded  = utf8_encode($local_path);
+		$local_pathEncoded  = self::encodeClientPath($local_path);
 		$grf_path           = str_replace('/', '\\', $path );
 
 		Debug::write('Searching file ' . $path . '...', 'title');
@@ -142,7 +168,7 @@ final class Client
 	 */
 	static public function store( $path, $content )
 	{
-		$path         = utf8_encode($path);
+		$path         = self::encodeClientPath($path);
 		$current_path = self::$path;
 		$local_path   = $current_path . str_replace('\\', '/', $path );
 		$parent_path  = preg_replace("/[^\/]+$/", '', $local_path);

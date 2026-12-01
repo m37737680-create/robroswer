@@ -198,6 +198,34 @@ Obs:
 	3  - Teste a sua conexão com o websocat. Tente instalar utilizando cargo install websocat e executando o comando como exemplo: "websocat ws://websocket.example.com:5999/127.0.0.1:690"	
 ````
 
+## Atualizações e hardening Docker
+
+I servizi dell'applicazione ora vengono eseguiti senza root e senza
+capabilities. PHP-FPM usa UID/GID `1001` per impostazione predefinita. Su host
+Linux imposta `APP_UID` e `APP_GID` con l'UID/GID non-root proprietario dei
+file client, necessario per la cache GRF.
+
+Il pannello phpMyAdmin è pubblicato solo su `127.0.0.1` per impostazione
+predefinita. Per renderlo raggiungibile da un altro host, usa un tunnel SSH
+oppure imposta `PHPMYADMIN_BIND_ADDRESS` consapevolmente.
+
+Il container dell'emulatore usa Ubuntu 26.04. Su questa base non è disponibile
+il pacchetto legacy PCRE1 richiesto dall'attuale codice rAthena: la compilazione
+disabilita quindi `PCRE_SUPPORT` e le funzioni script `preg_match` e
+`defpattern` non sono disponibili finché rAthena non viene portato a PCRE2.
+
+L'immagine MariaDB usa `13.1.2` e monta il datadir standard `db/dbdata`.
+L'eventuale datadir della versione 12.3 viene conservato separatamente come
+`db/dbdata-12.3-backup`; non riutilizzare un datadir tra versioni maggiori.
+Per migrare i dati serve un backup logico e un restore verificato sulla nuova
+versione. [Percorsi ufficiali di upgrade MariaDB](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/upgrading/mariadb-community-server-upgrade-paths.md).
+Il volume Docker `fluxcp-schema-versions` conserva invece gli indicatori delle
+migrazioni FluxCP tra le ricreazioni del container.
+
+Il WebSocket proxy del gioco accetta connessioni soltanto ai tre servizi
+rAthena configurati (login, character e map) e viene verificato tramite
+healthcheck prima dell'avvio del client Renewal.
+
 # Comandos uteis
  - docker exec -i -t serve-ragnarok /bin/bash
  - ./entrypoint.sh 
