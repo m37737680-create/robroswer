@@ -219,6 +219,11 @@ L'eventuale datadir della versione 12.3 viene conservato separatamente come
 `db/dbdata-12.3-backup`; non riutilizzare un datadir tra versioni maggiori.
 Per migrare i dati serve un backup logico e un restore verificato sulla nuova
 versione. [Percorsi ufficiali di upgrade MariaDB](https://mariadb.com/docs/server/server-management/install-and-upgrade-mariadb/upgrading/mariadb-community-server-upgrade-paths.md).
+Compose abilita `MARIADB_AUTO_UPGRADE=1`: l'immagine ufficiale esegue
+`mariadb-upgrade` all'avvio quando rileva che le tabelle di sistema richiedono
+un aggiornamento e conserva un backup delle tabelle `mysql` nel datadir.
+Questa opzione non sostituisce un backup completo né rende sicuri salti di
+versione non supportati.
 Il volume Docker `fluxcp-schema-versions` conserva invece gli indicatori delle
 migrazioni FluxCP tra le ricreazioni del container.
 
