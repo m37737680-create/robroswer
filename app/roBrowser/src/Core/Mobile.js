@@ -116,6 +116,8 @@ function isNativeUiTouch(event) {
 			node instanceof HTMLElement &&
 			(node.id === 'ChatBox' ||
 				node.id === 'AutoCombat' ||
+				node.id === 'lvlup_base' ||
+				node.id === 'lvlup_job' ||
 				node.id === 'Roulette' ||
 				node.classList.contains('autoCombatIcon') ||
 				node.classList.contains('rouletteIcon'))
