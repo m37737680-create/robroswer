@@ -165,8 +165,14 @@ export default defineConfig({
 		minify: false, // Makes the build run much faster
 		outDir: 'dist/Web',
 		rollupOptions: {
+			preserveEntrySignatures: 'strict',
 			input: {
-				main: path.resolve(__dirname, 'index.html')
+				main: path.resolve(__dirname, 'index.html'),
+				'rijndael-js': path.resolve(__dirname, 'src/Vendors/rijndael-js-entry.js')
+			},
+			output: {
+				entryFileNames: chunk =>
+					chunk.name === 'rijndael-js' ? 'assets/rijndael-js.js' : 'assets/[name]-[hash].js'
 			}
 		}
 	},

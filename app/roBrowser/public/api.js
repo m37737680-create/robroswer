@@ -460,7 +460,10 @@
 						console.error('Failed to load roBrowser import map from: ' + sharedScript.src);
 					};
 					document.head.appendChild(sharedScript);
-				} else if (!document.querySelector('script[data-api="robrowser-main"]')) {
+				} else if (
+					!document.querySelector('script[data-api="robrowser-main"]') &&
+					!document.querySelector('meta[name="robrowser-bundled-main"]')
+				) {
 					var s2 = document.createElement('script');
 					s2.type = 'module';
 					s2.dataset.api = 'robrowser-main';

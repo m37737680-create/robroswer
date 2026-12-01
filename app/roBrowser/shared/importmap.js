@@ -13,7 +13,9 @@
 	var importMap = {
 		imports: {
 			bson: projectRoot + 'node_modules/bson/lib/bson.mjs',
+			'granny-ro-js/wasm': projectRoot + 'node_modules/granny-ro-js/dist/granny-ro.wasm.esm.js',
 			lodash: projectRoot + 'node_modules/lodash-es/lodash.default.js',
+			'rijndael-js': projectRoot + 'assets/rijndael-js.js',
 			'src/': projectRoot + 'src/',
 			'App/': projectRoot + 'src/App/',
 			'Audio/': projectRoot + 'src/Audio/',

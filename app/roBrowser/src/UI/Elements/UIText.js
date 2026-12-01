@@ -33,5 +33,7 @@ class UIText extends HTMLElement {
 	}
 }
 
-customElements.define('ui-text', UIText);
+if (!customElements.get('ui-text')) {
+	customElements.define('ui-text', UIText);
+}
 export default UIText;

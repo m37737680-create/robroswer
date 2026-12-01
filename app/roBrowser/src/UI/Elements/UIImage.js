@@ -75,5 +75,7 @@ class UIImage extends HTMLElement {
 	}
 }
 
-customElements.define('ui-image', UIImage);
+if (!customElements.get('ui-image')) {
+	customElements.define('ui-image', UIImage);
+}
 export default UIImage;

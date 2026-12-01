@@ -129,5 +129,7 @@ class UIButton extends HTMLElement {
 	}
 }
 
-customElements.define('ui-button', UIButton);
+if (!customElements.get('ui-button')) {
+	customElements.define('ui-button', UIButton);
+}
 export default UIButton;
