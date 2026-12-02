@@ -415,19 +415,40 @@
 }
 
 :host(.mobile-ui-enabled) #WinStats .up {
-	top: 19px;
+	top: 16px;
 }
 
 :host(.mobile-ui-enabled) #WinStats .t_up {
-	top: -1px;
+	top: -4px;
 }
 
 :host(.mobile-ui-enabled) #WinStats .up button,
 :host(.mobile-ui-enabled) #WinStats .t_up button {
-	width: 11px;
-	height: 11px;
-	margin-top: 5px;
+	position: relative;
+	box-sizing: border-box;
+	overflow: visible;
+	padding: 0;
+	width: 8px;
+	height: 8px;
+	margin-top: 8px;
 	background-size: 10px 10px;
 	background-position: center;
 	touch-action: manipulation;
+}
+
+:host(.mobile-ui-enabled) #WinStats .up button::before,
+:host(.mobile-ui-enabled) #WinStats .t_up button::before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 10px;
+	height: 10px;
+	transform: translate(-50%, -50%);
+	background-image: inherit;
+	background-size: 10px 10px;
+	background-position: center;
+	background-repeat: no-repeat;
+	pointer-events: none;
 }
