@@ -139,7 +139,7 @@ class AchievementComponent extends GUIComponent {
 
 	onAppend() {
 		if (this._host.classList.contains('mobile-ui-enabled')) {
-			const scale = window.innerWidth <= 370 ? 0.53 : 0.6;
+			const scale = window.innerWidth <= 370 ? 0.61 : 0.69;
 			const maxLeft = Math.max(0, window.innerWidth - 750 * scale);
 			const maxTop = Math.max(0, window.innerHeight - 468 * scale);
 			_preferences.x = Math.min(Math.max(0, _preferences.x), maxLeft);
