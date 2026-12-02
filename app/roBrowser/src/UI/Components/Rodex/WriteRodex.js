@@ -67,7 +67,7 @@ WriteRodex.onAppend = function onAppend() {
 
 	const rodexTop = Rodex._host ? parseInt(Rodex._host.style.top, 10) || 0 : 0;
 	const rodexLeft = Rodex._host ? parseInt(Rodex._host.style.left, 10) || 0 : 0;
-	const mobileTopOffset = document.body.classList.contains('mobile-ui-enabled') ? 30 : 0;
+	const mobileTopOffset = document.body.classList.contains('mobile-ui-enabled') ? 50 : 0;
 
 	this._host.style.top = `${Math.min(
 		Math.max(0, rodexTop) - 20 + mobileTopOffset,
