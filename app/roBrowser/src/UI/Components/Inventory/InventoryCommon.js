@@ -117,6 +117,19 @@ export function createInventory(config) {
 
 	let _realSize = 0;
 	let lockOverlayTimeout;
+	const _touchDrag = {
+		timer: null,
+		dragging: false,
+		ghost: null,
+		itemElement: null,
+		touchId: null,
+		startX: 0,
+		startY: 0,
+		clientX: 0,
+		clientY: 0
+	};
+	let _suppressTouchClickElement = null;
+	let _suppressTouchClickTimer = null;
 
 	const prefDefaults = {
 		x: 0,
@@ -258,12 +271,29 @@ export function createInventory(config) {
 			content.addEventListener('click', e => {
 				const item = e.target.closest('.item');
 				if (item) {
+					if (_suppressTouchClickElement === item) {
+						e.preventDefault();
+						e.stopImmediatePropagation();
+						_suppressTouchClickElement = null;
+						clearTimeout(_suppressTouchClickTimer);
+						_suppressTouchClickTimer = null;
+						return;
+					}
 					onItemClick.call(item, e);
 					if (hasTouchInput && !e.shiftKey) {
 						onItemInfo.call(item, e);
 					}
 				}
 			});
+			if (hasTouchInput) {
+				content.addEventListener('touchstart', event => {
+					const itemElement = event.target.closest('.container .content .item[data-index]');
+					if (itemElement) onItemTouchStart.call(itemElement, event);
+				});
+				content.addEventListener('touchmove', onItemTouchMove, { passive: false });
+				content.addEventListener('touchend', onItemTouchEnd);
+				content.addEventListener('touchcancel', onItemTouchCancel);
+			}
 		}
 
 		const ncnt = root.querySelector('.ncnt');
@@ -1243,6 +1273,159 @@ export function createInventory(config) {
 	 * Stop dragging an item
 	 */
 	function onItemDragEnd() {
+		delete window._OBJ_DRAG_;
+	}
+
+	function onItemTouchStart(event) {
+		const touch = event.changedTouches[0];
+		const index = Number.parseInt(this.getAttribute('data-index'), 10);
+		const item = Component.getItemByIndex(index);
+		if (!touch || !item || item.count <= 0) return;
+
+		_touchDrag.itemElement = this;
+		_touchDrag.touchId = touch.identifier;
+		_touchDrag.startX = touch.pageX;
+		_touchDrag.startY = touch.pageY;
+		_touchDrag.clientX = touch.clientX;
+		_touchDrag.clientY = touch.clientY;
+		_touchDrag.dragging = false;
+		_touchDrag.timer = setTimeout(() => {
+			_touchDrag.timer = null;
+			_touchDrag.dragging = true;
+
+			const icon = this.querySelector('.icon');
+			const ghost = icon?.cloneNode(true);
+			if (!ghost) {
+				cleanupItemTouchDrag();
+				return;
+			}
+			ghost.style.position = 'fixed';
+			ghost.style.zIndex = '10000';
+			ghost.style.width = '48px';
+			ghost.style.height = '48px';
+			ghost.style.backgroundSize = 'contain';
+			ghost.style.backgroundRepeat = 'no-repeat';
+			ghost.style.pointerEvents = 'none';
+			ghost.style.opacity = '0.8';
+			ghost.style.left = `${_touchDrag.clientX - 24}px`;
+			ghost.style.top = `${_touchDrag.clientY - 24}px`;
+			document.body.appendChild(ghost);
+			_touchDrag.ghost = ghost;
+			window._OBJ_DRAG_ = {
+				type: 'item',
+				from: 'Inventory',
+				data: item
+			};
+		}, 300);
+	}
+
+	function onItemTouchMove(event) {
+		if (_touchDrag.touchId === null || (!_touchDrag.timer && !_touchDrag.dragging)) return;
+		const touch = Array.from(event.touches).find(item => item.identifier === _touchDrag.touchId);
+		if (!touch) return;
+
+		_touchDrag.clientX = touch.clientX;
+		_touchDrag.clientY = touch.clientY;
+		if (_touchDrag.dragging) {
+			event.preventDefault();
+			if (_touchDrag.ghost) {
+				_touchDrag.ghost.style.left = `${touch.clientX - 24}px`;
+				_touchDrag.ghost.style.top = `${touch.clientY - 24}px`;
+			}
+			return;
+		}
+
+		const dx = touch.pageX - _touchDrag.startX;
+		const dy = touch.pageY - _touchDrag.startY;
+		if (dx * dx + dy * dy > 100) {
+			clearTimeout(_touchDrag.timer);
+			_touchDrag.timer = null;
+			_touchDrag.itemElement = null;
+			_touchDrag.touchId = null;
+		}
+	}
+
+	function onItemTouchEnd(event) {
+		if (_touchDrag.touchId === null) return;
+		const touch = Array.from(event.changedTouches).find(item => item.identifier === _touchDrag.touchId);
+		if (!touch) return;
+
+		if (_touchDrag.timer) clearTimeout(_touchDrag.timer);
+		_touchDrag.timer = null;
+		if (_touchDrag.dragging) {
+			const itemElement = _touchDrag.itemElement;
+			_suppressTouchClickElement = itemElement;
+			clearTimeout(_suppressTouchClickTimer);
+			_suppressTouchClickTimer = setTimeout(() => {
+				_suppressTouchClickElement = null;
+				_suppressTouchClickTimer = null;
+			}, 750);
+			try {
+				let dropTarget = null;
+				let nearestDistance = Infinity;
+				const autoCombatRoot = UIManager.components.AutoCombat?.getRoot();
+				const targets = [
+					...(autoCombatRoot?.querySelectorAll('.ah-potion-slot-icon-bg') || []),
+					...(autoCombatRoot?.querySelectorAll('#ah-item-slots-grid .ah-slot-icon-bg') || [])
+				];
+				const returnItemTarget = autoCombatRoot?.querySelector('.ah-return-item-drop');
+				if (returnItemTarget) targets.push(returnItemTarget);
+
+				for (const target of targets) {
+					const rect = target.getBoundingClientRect();
+					if (rect.width === 0 || rect.height === 0) continue;
+					const insideTarget =
+						touch.clientX >= rect.left - 12 &&
+						touch.clientX <= rect.right + 12 &&
+						touch.clientY >= rect.top - 12 &&
+						touch.clientY <= rect.bottom + 12;
+					if (!insideTarget) continue;
+
+					const dx = touch.clientX - (rect.left + rect.width / 2);
+					const dy = touch.clientY - (rect.top + rect.height / 2);
+					const distance = Math.hypot(dx, dy);
+					if (distance < nearestDistance) {
+						dropTarget = target;
+						nearestDistance = distance;
+					}
+				}
+
+				if (dropTarget && window._OBJ_DRAG_) {
+					const serialized = JSON.stringify(window._OBJ_DRAG_);
+					const dropEvent = new Event('drop', { bubbles: true, cancelable: true });
+					dropEvent.dataTransfer = {
+						getData(type) {
+							return type === 'Text' || type === 'text/plain' ? serialized : '';
+						}
+					};
+					dropTarget.dispatchEvent(dropEvent);
+				}
+			} finally {
+				cleanupItemTouchDrag();
+			}
+			return;
+		}
+
+		cleanupItemTouchDrag();
+	}
+
+	function onItemTouchCancel(event) {
+		if (
+			_touchDrag.touchId !== null &&
+			Array.from(event.changedTouches).some(item => item.identifier === _touchDrag.touchId)
+		) {
+			cleanupItemTouchDrag();
+		}
+	}
+
+	function cleanupItemTouchDrag() {
+		if (_touchDrag.timer) clearTimeout(_touchDrag.timer);
+		_touchDrag.timer = null;
+		_touchDrag.ghost?.remove();
+		_touchDrag.ghost = null;
+		_touchDrag.itemElement = null;
+		_touchDrag.dragging = false;
+		_touchDrag.touchId = null;
 		delete window._OBJ_DRAG_;
 	}
 

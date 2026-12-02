@@ -1322,18 +1322,21 @@ export function createSkillList({
 
 		if (_touchDrag.dragging) {
 			try {
+				const autoCombat = UIManager.components.AutoCombat;
+				const autoCombatRoot = autoCombat?.getRoot();
 				const shortcut = UIManager.components.ShortCut;
 				const shortcutRoot = shortcut?.getRoot();
 				let dropTarget = null;
 				let nearestDistance = Infinity;
 
-				for (const slot of shortcutRoot?.querySelectorAll('.container') || []) {
+				for (const slot of autoCombatRoot?.querySelectorAll('#ah-skill-slots-grid .ah-slot-icon-bg') || []) {
 					const rect = slot.getBoundingClientRect();
+					if (rect.width === 0 || rect.height === 0) continue;
 					const insideExpandedSlot =
 						touch.clientX >= rect.left - 12 &&
 						touch.clientX <= rect.right + 12 &&
-						touch.clientY >= rect.top &&
-						touch.clientY <= rect.bottom + 24;
+						touch.clientY >= rect.top - 12 &&
+						touch.clientY <= rect.bottom + 12;
 					const dx = touch.clientX - (rect.left + rect.width / 2);
 					const dy = touch.clientY - (rect.top + rect.height / 2);
 					const distance = Math.hypot(dx, dy);
@@ -1341,6 +1344,26 @@ export function createSkillList({
 					if (insideExpandedSlot && distance < nearestDistance) {
 						dropTarget = slot;
 						nearestDistance = distance;
+					}
+				}
+
+				if (!dropTarget) {
+					for (const slot of shortcutRoot?.querySelectorAll('.container') || []) {
+						const rect = slot.getBoundingClientRect();
+						if (rect.width === 0 || rect.height === 0) continue;
+						const insideExpandedSlot =
+							touch.clientX >= rect.left - 12 &&
+							touch.clientX <= rect.right + 12 &&
+							touch.clientY >= rect.top &&
+							touch.clientY <= rect.bottom + 24;
+						const dx = touch.clientX - (rect.left + rect.width / 2);
+						const dy = touch.clientY - (rect.top + rect.height / 2);
+						const distance = Math.hypot(dx, dy);
+
+						if (insideExpandedSlot && distance < nearestDistance) {
+							dropTarget = slot;
+							nearestDistance = distance;
+						}
 					}
 				}
 
