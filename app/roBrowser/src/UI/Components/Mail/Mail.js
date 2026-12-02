@@ -85,55 +85,6 @@ Mail.render = () => htmlText;
  */
 Mail.captureKeyEvents = true;
 
-Mail.onMobileModeChange = function onMobileModeChange(enabled) {
-	if (!this._host) {
-		return;
-	}
-
-	this._host.classList.toggle('mobile-ui-enabled', enabled);
-	const root = _root();
-	const mailRoot = root.querySelector('#Mail');
-	const mailBody = root.querySelector('#Mail .body');
-
-	if (!mailRoot || !mailBody) {
-		return;
-	}
-
-	if (enabled) {
-		this._host.style.position = 'fixed';
-		this._host.style.width = '81px';
-		this._host.style.height = '108px';
-		this._host.style.left = `${Math.max(0, (window.innerWidth - 81) / 2)}px`;
-		this._host.style.top = `${Math.max(0, (window.innerHeight - 108) / 2)}px`;
-		this._host.style.removeProperty('transform');
-		mailRoot.style.position = 'relative';
-		mailRoot.style.width = '81px';
-		mailRoot.style.height = '108px';
-		mailBody.style.position = 'absolute';
-		mailBody.style.left = '0';
-		mailBody.style.top = '0';
-		mailBody.style.transform = 'scale(0.27)';
-		mailBody.style.transformOrigin = 'top left';
-		return;
-	}
-
-	this._host.style.position = 'absolute';
-	this._host.style.removeProperty('width');
-	this._host.style.removeProperty('height');
-	this._host.style.removeProperty('transform');
-	this._host.style.left = `${_preferences.x}px`;
-	this._host.style.top = `${_preferences.y}px`;
-	mailRoot.style.removeProperty('position');
-	mailRoot.style.removeProperty('width');
-	mailRoot.style.removeProperty('height');
-	mailBody.style.removeProperty('position');
-	mailBody.style.removeProperty('left');
-	mailBody.style.removeProperty('top');
-	mailBody.style.removeProperty('transform');
-	mailBody.style.removeProperty('transform-origin');
-	this._fixPositionOverflow();
-};
-
 /**
  * Apply preferences once append to body
  */
@@ -210,7 +161,6 @@ Mail.onAppend = function OnAppend() {
 	this._host.style.top = `${Math.min(Math.max(0, _preferences.y), Renderer.height - hostHeight)}px`;
 	this._host.style.left = `${Math.min(Math.max(0, _preferences.x), Renderer.width - hostWidth)}px`;
 
-	this.onMobileModeChange(document.body.classList.contains('mobile-ui-enabled'));
 	this.draggable('.titlebar');
 };
 
@@ -281,14 +231,12 @@ Mail.onRemove = function OnRemove() {
 	this.list.length = 0;
 	_preferences.show = this._host.style.display !== 'none';
 	_preferences.reduce = !!_realSize;
-	if (!document.body.classList.contains('mobile-ui-enabled')) {
-		_preferences.y = parseInt(this._host.style.top, 10) || 0;
-		_preferences.x = parseInt(this._host.style.left, 10) || 0;
-		_preferences.magnet_top = this.magnet.TOP;
-		_preferences.magnet_bottom = this.magnet.BOTTOM;
-		_preferences.magnet_left = this.magnet.LEFT;
-		_preferences.magnet_right = this.magnet.RIGHT;
-	}
+	_preferences.y = parseInt(this._host.style.top, 10) || 0;
+	_preferences.x = parseInt(this._host.style.left, 10) || 0;
+	_preferences.magnet_top = this.magnet.TOP;
+	_preferences.magnet_bottom = this.magnet.BOTTOM;
+	_preferences.magnet_left = this.magnet.LEFT;
+	_preferences.magnet_right = this.magnet.RIGHT;
 	_preferences.save();
 };
 

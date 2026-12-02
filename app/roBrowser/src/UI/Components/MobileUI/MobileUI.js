@@ -694,7 +694,6 @@ function setMobileComponentStyles(enabled) {
 		component?._host?.classList.toggle('mobile-ui-enabled', enabled);
 	}
 
-	UIManager.components.Mail?.onMobileModeChange?.(enabled);
 	chatHost?.classList.toggle('mobile-ui-enabled', enabled);
 	chatHost?.classList.toggle(
 		'mobile-chat-open',
