@@ -220,6 +220,7 @@ ShortCut.clean = function clean() {
 	root.querySelectorAll('.container').forEach(el => {
 		el.innerHTML = '';
 	});
+	ShortCut.onUpdate();
 };
 
 /**
@@ -290,7 +291,7 @@ ShortCut.setList = function setList(list) {
 			skill = ShortCut.getSkillById(list[i].ID);
 
 			if (skill && skill.level) {
-				ShortCut.addElement(i, true, list[i].ID, list[i].count || skill.level);
+				ShortCut.addElement(i, true, list[i].ID, list[i].count || skill.level, false);
 			} else {
 				if (!_list[i]) {
 					_list[i] = {};
@@ -301,9 +302,10 @@ ShortCut.setList = function setList(list) {
 				_list[i].count = list[i].count;
 			}
 		} else {
-			ShortCut.addElement(i, list[i].isSkill, list[i].ID, list[i].count);
+			ShortCut.addElement(i, list[i].isSkill, list[i].ID, list[i].count, false);
 		}
 	}
+	ShortCut.onUpdate();
 };
 
 /**
@@ -555,8 +557,9 @@ function onResize(event) {
  * @param {boolean} is a skill ?
  * @param {number} ID
  * @param {number} count or level
+ * @param {boolean} notify whether to notify shortcut observers
  */
-ShortCut.addElement = function addElement(index, isSkill, ID, count) {
+ShortCut.addElement = function addElement(index, isSkill, ID, count, notify = true) {
 	let file, name;
 	const root = ShortCut.getRoot();
 	const ui = root.querySelector(`.container[data-index="${index}"]`);
@@ -569,18 +572,20 @@ ShortCut.addElement = function addElement(index, isSkill, ID, count) {
 
 	_list[index].isSkill = isSkill;
 	_list[index].ID = ID;
+	_list[index].count = count;
+	if (notify) {
+		ShortCut.onUpdate();
+	}
 
 	if (isSkill) {
 		// Do not display if no level.
 		if (!count) {
 			return;
 		} else {
-			_list[index].count = count;
 			file = SkillInfo[ID].Name;
 			name = SkillInfo[ID].SkillName;
 		}
 	} else {
-		_list[index].count = count;
 		const item = Inventory.getUI().getItemById(ID);
 
 		// Do not display items not in inventory
@@ -753,6 +758,7 @@ ShortCut.removeElement = function removeElement(isSkill, ID, row, amount) {
 			_list[i].count = 0;
 
 			ShortCut.onChange(i, 0, 0, 0);
+			ShortCut.onUpdate();
 		}
 	}
 };
@@ -981,6 +987,7 @@ function onUpdateOwnerName() {
  * @param {number} count
  */
 ShortCut.onChange = function onChange(/*index, isSkill, ID, count*/) {};
+ShortCut.onUpdate = function onUpdate() {};
 
 function convertHotkeysToServerFormat() {
 	const serverData = {

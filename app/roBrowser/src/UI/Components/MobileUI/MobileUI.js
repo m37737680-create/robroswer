@@ -10,10 +10,13 @@
 import UIManager from 'UI/UIManager.js';
 import GUIComponent from 'UI/GUIComponent.js';
 import Preferences from 'Core/Preferences.js';
+import Client from 'Core/Client.js';
 import Session from 'Engine/SessionStorage.js';
 import Renderer from 'Renderer/Renderer.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import PACKET from 'Network/PacketStructure.js';
+import DB from 'DB/DBManager.js';
+import SkillInfo from 'DB/Skills/SkillInfo.js';
 import EntityManager from 'Renderer/EntityManager.js';
 import Network from 'Network/NetworkManager.js';
 import PathFinding from 'Utils/PathFinding.js';
@@ -25,6 +28,8 @@ import glMatrix from 'Vendors/gl-matrix.js';
 import Camera from 'Renderer/Camera.js';
 import _KEYS from 'Controls/KeyEventHandler.js'; // Currently unused, preserved for future development
 import ChatBox from 'UI/Components/ChatBox/ChatBox.js';
+import Inventory from 'UI/Components/Inventory/Inventory.js';
+import ShortCut from 'UI/Components/ShortCut/ShortCut.js';
 import ProcessCommand from 'Controls/ProcessCommand.js';
 
 const vec2 = glMatrix.vec2;
@@ -64,6 +69,8 @@ const _preferences = Preferences.get(
 
 let showButtons = false;
 let autoTargetTimer;
+let activeShortcutRow = 0;
+let shortcutUpdateHooked = false;
 const C_AUTOTARGET_DELAY = 500;
 const C_TOUCH_CLICK_GUARD = 750;
 
@@ -120,6 +127,89 @@ function bindButton(root, selector, handler) {
 	}
 }
 
+function renderMobileShortcutButtons() {
+	const root = MobileUI.getRoot();
+	const shortcut = ShortCut;
+	const shortcutList = shortcut?.getList?.() || [];
+	const page = activeShortcutRow;
+
+	for (let slot = 0; slot < 9; slot++) {
+		const button = root.querySelector(`#f${slot + 1}Button`);
+		if (!button) {
+			continue;
+		}
+
+		const index = page * 9 + slot;
+		const icon = button.querySelector('.mobile-shortcut-icon');
+		const shortcutEntry = shortcutList[index];
+		const shortcutKey =
+			shortcutEntry?.ID ? `${shortcutEntry.isSkill ? 'skill' : 'item'}:${shortcutEntry.ID}` : '';
+		button.dataset.shortcutIndex = String(index);
+		button.dataset.shortcutKey = shortcutKey;
+		button.setAttribute('aria-label', `Shortcut ${index + 1}`);
+
+		if (icon) {
+			icon.style.backgroundImage = '';
+		}
+
+		if (!shortcutEntry || !shortcutEntry.ID || (shortcutEntry.isSkill && !shortcutEntry.count)) {
+			continue;
+		}
+
+		let file;
+		let name;
+		if (shortcutEntry.isSkill) {
+			const skill = SkillInfo[shortcutEntry.ID];
+			if (skill) {
+				file = skill.Name;
+				name = skill.SkillName;
+			}
+		} else {
+			const item = Inventory.getUI().getItemById(shortcutEntry.ID);
+			if (item) {
+				const info = DB.getItemInfo(shortcutEntry.ID);
+				file = item.IsIdentified ? info.identifiedResourceName : info.unidentifiedResourceName;
+				name = DB.getItemName(item);
+			}
+		}
+
+		if (!file) {
+			continue;
+		}
+
+		if (name) {
+			button.setAttribute('aria-label', `Shortcut ${index + 1}: ${name}`);
+		}
+
+		Client.loadFile(`${DB.INTERFACE_PATH}item/${file}.bmp`, url => {
+			if (
+				icon &&
+				icon.isConnected &&
+				activeShortcutRow === page &&
+				button.dataset.shortcutIndex === String(index) &&
+				button.dataset.shortcutKey === shortcutKey
+			) {
+				icon.style.backgroundImage = `url("${url}")`;
+			}
+		});
+	}
+
+	const indicator = root.querySelector('#switchshorcutButton .shortcut-page-indicator');
+	if (indicator) {
+		indicator.textContent = `${page + 1}/4`;
+	}
+}
+
+function executeMobileShortcut(slot) {
+	const index = activeShortcutRow * 9 + slot;
+	const entry = ShortCut.getList()[index];
+	if (!entry || !entry.ID || (entry.isSkill && !entry.count)) {
+		return;
+	}
+
+	ShortCut.onShortCut({ cmd: `EXECUTE${index}` });
+}
+
 /**
  * Initialize UI
  */
@@ -132,19 +222,6 @@ MobileUI.init = function init() {
 		toggleButtons();
 		stopPropagation(e);
 	});
-	// F-key buttons
-	const fKeyMap = [
-		['#f1Button', 112],
-		['#f2Button', 113],
-		['#f3Button', 114],
-		['#f4Button', 115],
-		['#f5Button', 116],
-		['#f6Button', 117],
-		['#f7Button', 118],
-		['#f8Button', 119],
-		['#f9Button', 120]
-	];
-
 	// Number key buttons
 	const nKeyMap = [
 		['#n1Button', 49],
@@ -180,12 +257,31 @@ MobileUI.init = function init() {
 		['#lButton', 76]
 	];
 
-	[...fKeyMap, ...nKeyMap, ...letterKeyMap].forEach(([selector, keyCode]) => {
+	[...nKeyMap, ...letterKeyMap].forEach(([selector, keyCode]) => {
 		bindButton(root, selector, e => {
 			logKeyPress(keyCode);
 			stopPropagation(e);
 		});
 	});
+
+	for (let slot = 0; slot < 9; slot++) {
+		bindButton(root, `#f${slot + 1}Button`, e => {
+			executeMobileShortcut(slot);
+			stopPropagation(e);
+		});
+	}
+
+	if (!shortcutUpdateHooked) {
+		const previousOnUpdate = ShortCut.onUpdate;
+		ShortCut.onUpdate = (...args) => {
+			if (previousOnUpdate) {
+				previousOnUpdate(...args);
+			}
+			renderMobileShortcutButtons();
+		};
+		shortcutUpdateHooked = true;
+	}
+	renderMobileShortcutButtons();
 
 	bindButton(root, '#f10Button', e => {
 		logKeyPress(121);
@@ -379,55 +475,8 @@ function toggleButtons() {
  * Toggles switch skill
  */
 function switchSkillButtons() {
-	const root = MobileUI.getRoot();
-
-	const skillSets = [
-		[
-			'#f1Button',
-			'#f2Button',
-			'#f3Button',
-			'#f4Button',
-			'#f5Button',
-			'#f6Button',
-			'#f7Button',
-			'#f8Button',
-			'#f9Button'
-		],
-		[
-			'#n1Button',
-			'#n2Button',
-			'#n3Button',
-			'#n4Button',
-			'#n5Button',
-			'#n6Button',
-			'#n7Button',
-			'#n8Button',
-			'#n9Button'
-		],
-		['#qButton', '#wButton', '#eButton', '#rButton', '#tButton', '#yButton', '#uButton', '#iButton', '#oButton'],
-		['#aButton', '#sButton', '#dButton', '#fButton', '#gButton', '#hButton', '#jButton', '#kButton', '#lButton']
-	];
-
-	const currentSetIndex = switchSkillButtons.currentSetIndex || 0;
-	const nextSetIndex = (currentSetIndex + 1) % skillSets.length;
-
-	// Hide all skill sets
-	skillSets.flat().forEach(selector => {
-		const el = root.querySelector(selector);
-		if (el) {
-			el.classList.add('disabled');
-		}
-	});
-
-	// Show only the next set
-	skillSets[nextSetIndex].forEach(selector => {
-		const el = root.querySelector(selector);
-		if (el) {
-			el.classList.remove('disabled');
-		}
-	});
-
-	switchSkillButtons.currentSetIndex = nextSetIndex;
+	activeShortcutRow = (activeShortcutRow + 1) % 4;
+	renderMobileShortcutButtons();
 }
 
 /**
@@ -966,6 +1015,7 @@ function markExistingMobileHud() {
  * Apply preferences once append to body
  */
 MobileUI.onAppend = function onAppend() {
+	renderMobileShortcutButtons();
 	if (Session.isTouchDevice) {
 		this._host.style.display = 'block';
 		document.body.classList.add('mobile-ui-enabled');

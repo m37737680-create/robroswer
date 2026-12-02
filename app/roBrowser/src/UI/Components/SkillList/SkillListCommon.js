@@ -1348,6 +1348,40 @@ export function createSkillList({
 				}
 
 				if (!dropTarget) {
+					const mobileRoot = UIManager.components.MobileUI?.getRoot();
+					let shortcutIndex = null;
+					for (const button of mobileRoot?.querySelectorAll('.mobile-shortcut-button') || []) {
+						if (
+							button.classList.contains('disabled') ||
+							getComputedStyle(button).visibility === 'hidden'
+						) {
+							continue;
+						}
+
+						const rect = button.getBoundingClientRect();
+						if (rect.width === 0 || rect.height === 0) continue;
+						const insideButton =
+							touch.clientX >= rect.left - 12 &&
+							touch.clientX <= rect.right + 12 &&
+							touch.clientY >= rect.top - 12 &&
+							touch.clientY <= rect.bottom + 12;
+						if (!insideButton) continue;
+
+						const dx = touch.clientX - (rect.left + rect.width / 2);
+						const dy = touch.clientY - (rect.top + rect.height / 2);
+						const distance = Math.hypot(dx, dy);
+						if (distance < nearestDistance) {
+							shortcutIndex = Number(button.dataset.shortcutIndex);
+							nearestDistance = distance;
+						}
+					}
+
+					if (shortcutIndex !== null && Number.isInteger(shortcutIndex)) {
+						dropTarget = shortcutRoot?.querySelector(`.container[data-index="${shortcutIndex}"]`) || null;
+					}
+				}
+
+				if (!dropTarget) {
 					for (const slot of shortcutRoot?.querySelectorAll('.container') || []) {
 						const rect = slot.getBoundingClientRect();
 						if (rect.width === 0 || rect.height === 0) continue;

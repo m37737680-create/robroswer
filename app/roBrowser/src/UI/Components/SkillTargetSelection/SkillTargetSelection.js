@@ -184,7 +184,7 @@ SkillTargetSelection.set = function set(skill, target, description) {
 		return;
 	}
 
-	if (Session.TouchTargeting && !(_flag & SkillTargetSelection.TYPE.PLACE)) {
+	if ((Session.TouchTargeting || Session.isTouchDevice) && !(_flag & SkillTargetSelection.TYPE.PLACE)) {
 		const entityFocus = EntityManager.getFocusEntity();
 		if (entityFocus) {
 			SkillTargetSelection.onUseSkillToId(
