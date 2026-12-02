@@ -142,9 +142,17 @@ function resizeMap() {
 	const mapContainer = root.querySelector('.map-view');
 	if (!mapContainer) return;
 
-	const currentwidth = (typeof Renderer !== 'undefined' && Renderer.width) || window.innerWidth;
+	const mobileViewport = WorldMap._host.classList.contains('mobile-ui-enabled')
+		? root.querySelector('.worldmap')
+		: null;
+	const currentwidth =
+		(mobileViewport && mobileViewport.clientWidth) ||
+		(typeof Renderer !== 'undefined' && Renderer.width) ||
+		window.innerWidth;
 	const currentheight =
-		((typeof Renderer !== 'undefined' && Renderer.height) || window.innerHeight) - C_TITLEBARHEIGHT;
+		(mobileViewport && mobileViewport.clientHeight) ||
+		((typeof Renderer !== 'undefined' && Renderer.height) || window.innerHeight) -
+			C_TITLEBARHEIGHT;
 
 	const xmult = currentwidth / C_BASEWIDTH;
 	const ymult = currentheight / C_BASEHEIGHT;
