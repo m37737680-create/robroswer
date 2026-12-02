@@ -491,7 +491,7 @@ MobileUI.init = function init() {
 	updateShortcutButtonVisibility();
 
 	bindButton(root, '#f10Button', e => {
-		toggleMobileShortcutWindow();
+		logKeyPress(121);
 		stopPropagation(e);
 	});
 	bindButton(root, '#f12Button', e => {
@@ -647,13 +647,6 @@ function switchSkillButtons() {
 	activeShortcutRow = (activeShortcutRow + 1) % 4;
 	updateShortcutButtonVisibility();
 	renderMobileShortcutButtons();
-}
-
-function toggleMobileShortcutWindow() {
-	if (!ShortCut.__active) {
-		ShortCut.append();
-	}
-	ShortCut.onShortCut({ cmd: 'TOGGLE_ALL' });
 }
 
 /**

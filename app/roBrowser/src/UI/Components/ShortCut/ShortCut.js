@@ -240,11 +240,6 @@ ShortCut.onShortCut = function onShortCut(key) {
 			this._host.style.height = `${_preferences.size * 34}px`;
 			break;
 
-		case 'TOGGLE_ALL':
-			_preferences.size = _preferences.size === 4 ? 0 : 4;
-			_preferences.save();
-			this._host.style.height = `${_preferences.size * 34}px`;
-			break;
 	}
 };
 
