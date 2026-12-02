@@ -73,6 +73,14 @@ let activeShortcutRow = 0;
 let shortcutUpdateHooked = false;
 const C_AUTOTARGET_DELAY = 500;
 const C_TOUCH_CLICK_GUARD = 750;
+const C_SHORTCUT_DRAG_DELAY = 350;
+const C_SHORTCUT_DRAG_DISTANCE = 10;
+const MOBILE_SHORTCUT_BUTTON_GROUPS = [
+	Array.from({ length: 9 }, (_, i) => `#f${i + 1}Button`),
+	Array.from({ length: 9 }, (_, i) => `#n${i + 1}Button`),
+	['#qButton', '#wButton', '#eButton', '#rButton', '#tButton', '#yButton', '#uButton', '#iButton', '#oButton'],
+	['#aButton', '#sButton', '#dButton', '#fButton', '#gButton', '#hButton', '#jButton', '#kButton', '#lButton']
+];
 
 let centerX, centerY;
 let maxDistance = 0;
@@ -132,9 +140,10 @@ function renderMobileShortcutButtons() {
 	const shortcut = ShortCut;
 	const shortcutList = shortcut?.getList?.() || [];
 	const page = activeShortcutRow;
+	const buttonGroup = MOBILE_SHORTCUT_BUTTON_GROUPS[page];
 
 	for (let slot = 0; slot < 9; slot++) {
-		const button = root.querySelector(`#f${slot + 1}Button`);
+		const button = root.querySelector(buttonGroup[slot]);
 		if (!button) {
 			continue;
 		}
@@ -200,6 +209,19 @@ function renderMobileShortcutButtons() {
 	}
 }
 
+function updateShortcutButtonVisibility() {
+	const root = MobileUI.getRoot();
+
+	MOBILE_SHORTCUT_BUTTON_GROUPS.forEach((group, groupIndex) => {
+		group.forEach(selector => {
+			const button = root.querySelector(selector);
+			if (button) {
+				button.classList.toggle('disabled', !showButtons || groupIndex !== activeShortcutRow);
+			}
+		});
+	});
+}
+
 function executeMobileShortcut(slot) {
 	const index = activeShortcutRow * 9 + slot;
 	const entry = ShortCut.getList()[index];
@@ -207,7 +229,231 @@ function executeMobileShortcut(slot) {
 		return;
 	}
 
-	ShortCut.onShortCut({ cmd: `EXECUTE${index}` });
+	const focusedTarget = entry.isSkill && EntityManager.getFocusEntity();
+	const touchTargeting = Session.TouchTargeting;
+	if (focusedTarget && focusedTarget.action !== focusedTarget.ACTION.DIE) {
+		Session.TouchTargeting = true;
+	}
+
+	try {
+		ShortCut.onShortCut({ cmd: `EXECUTE${index}` });
+	} finally {
+		Session.TouchTargeting = touchTargeting;
+	}
+}
+
+function findShortcutDropIndex(x, y) {
+	const root = MobileUI.getRoot();
+	let nearestIndex = null;
+	let nearestDistance = Infinity;
+
+	for (const button of root.querySelectorAll('.mobile-shortcut-button')) {
+		if (button.classList.contains('disabled') || getComputedStyle(button).visibility === 'hidden') {
+			continue;
+		}
+
+		const rect = button.getBoundingClientRect();
+		if (!rect.width || !rect.height) {
+			continue;
+		}
+
+		const inside =
+			x >= rect.left - 10 &&
+			x <= rect.right + 10 &&
+			y >= rect.top - 10 &&
+			y <= rect.bottom + 10;
+		if (!inside) {
+			continue;
+		}
+
+		const dx = x - (rect.left + rect.width / 2);
+		const dy = y - (rect.top + rect.height / 2);
+		const distance = Math.hypot(dx, dy);
+		if (distance < nearestDistance) {
+			nearestIndex = Number(button.dataset.shortcutIndex);
+			nearestDistance = distance;
+		}
+	}
+
+	if (nearestIndex !== null && Number.isInteger(nearestIndex)) {
+		return nearestIndex;
+	}
+
+	const shortcutRoot = ShortCut.getRoot();
+	for (const slot of shortcutRoot.querySelectorAll('.container')) {
+		const rect = slot.getBoundingClientRect();
+		if (!rect.width || !rect.height) {
+			continue;
+		}
+
+		if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+			const index = Number(slot.dataset.index);
+			if (Number.isInteger(index)) {
+				return index;
+			}
+		}
+	}
+
+	return null;
+}
+
+function dispatchShortcutDrop(index, dragData) {
+	const target = ShortCut.getRoot().querySelector(`.container[data-index="${index}"]`);
+	if (!target) {
+		return false;
+	}
+
+	const serialized = JSON.stringify(dragData);
+	const dropEvent = new Event('drop', { bubbles: true, cancelable: true });
+	dropEvent.dataTransfer = {
+		getData(type) {
+			return type === 'Text' || type === 'text/plain' ? serialized : '';
+		}
+	};
+	target.dispatchEvent(dropEvent);
+	return true;
+}
+
+function bindMobileShortcutButton(button, slot) {
+	let touchId = null;
+	let holdTimer = null;
+	let dragging = false;
+	let startX = 0;
+	let startY = 0;
+	let ghost = null;
+	let suppressClickUntil = 0;
+
+	function clearDragState() {
+		if (holdTimer !== null) {
+			clearTimeout(holdTimer);
+			holdTimer = null;
+		}
+		if (ghost) {
+			ghost.remove();
+			ghost = null;
+		}
+		button.classList.remove('mobile-shortcut-dragging');
+		if (dragging) {
+			delete window._OBJ_DRAG_;
+		}
+		dragging = false;
+		touchId = null;
+	}
+
+	function moveGhost(x, y) {
+		if (ghost) {
+			ghost.style.left = `${x - 24}px`;
+			ghost.style.top = `${y - 24}px`;
+		}
+	}
+
+	button.addEventListener('touchstart', event => {
+		if (!event.changedTouches.length) {
+			return;
+		}
+
+		const touch = event.changedTouches[0];
+		touchId = touch.identifier;
+		startX = touch.clientX;
+		startY = touch.clientY;
+		holdTimer = setTimeout(() => {
+			const index = Number(button.dataset.shortcutIndex);
+			const entry = ShortCut.getList()[index];
+			if (!entry || !entry.ID || (entry.isSkill && !entry.count)) {
+				holdTimer = null;
+				return;
+			}
+
+			dragging = true;
+			button.classList.add('mobile-shortcut-dragging');
+			window._OBJ_DRAG_ = {
+				type: entry.isSkill ? 'skill' : 'item',
+				from: 'ShortCut',
+				index,
+				data: { ...entry }
+			};
+
+			ghost = document.createElement('div');
+			ghost.className = 'mobile-shortcut-drag-ghost';
+			ghost.style.backgroundImage = button.querySelector('.mobile-shortcut-icon')?.style.backgroundImage || '';
+			ghost.textContent = button.querySelector('.mobile-shortcut-label')?.textContent || '';
+			MobileUI.getRoot().appendChild(ghost);
+			moveGhost(startX, startY);
+			holdTimer = null;
+		}, C_SHORTCUT_DRAG_DELAY);
+	});
+
+	button.addEventListener(
+		'touchmove',
+		event => {
+			const touch = Array.from(event.touches).find(item => item.identifier === touchId);
+			if (!touch) {
+				return;
+			}
+
+			if (dragging) {
+				event.preventDefault();
+				moveGhost(touch.clientX, touch.clientY);
+				return;
+			}
+
+			const dx = touch.clientX - startX;
+			const dy = touch.clientY - startY;
+			if (dx * dx + dy * dy > C_SHORTCUT_DRAG_DISTANCE * C_SHORTCUT_DRAG_DISTANCE) {
+				if (holdTimer !== null) {
+					clearTimeout(holdTimer);
+					holdTimer = null;
+				}
+			}
+		},
+		{ passive: false }
+	);
+
+	button.addEventListener(
+		'touchend',
+		event => {
+			const touch = Array.from(event.changedTouches).find(item => item.identifier === touchId);
+			if (!touch) {
+				return;
+			}
+
+			event.preventDefault();
+			suppressClickUntil = Date.now() + C_TOUCH_CLICK_GUARD;
+			if (dragging) {
+				const sourceIndex = Number(button.dataset.shortcutIndex);
+				const dragData = window._OBJ_DRAG_;
+				const sourceEntry = ShortCut.getList()[sourceIndex];
+				if (
+					dragData &&
+					dragData.data &&
+					sourceEntry &&
+					sourceEntry.ID === dragData.data.ID &&
+					Boolean(sourceEntry.isSkill) === Boolean(dragData.data.isSkill)
+				) {
+					const targetIndex = findShortcutDropIndex(touch.clientX, touch.clientY);
+					if (targetIndex === null) {
+						ShortCut.removeAtIndex(sourceIndex);
+					} else if (targetIndex !== sourceIndex) {
+						dispatchShortcutDrop(targetIndex, dragData);
+					}
+				}
+			} else {
+				executeMobileShortcut(slot);
+			}
+			clearDragState();
+		},
+		{ passive: false }
+	);
+
+	button.addEventListener('touchcancel', clearDragState);
+	button.addEventListener('click', event => {
+		if (Date.now() < suppressClickUntil) {
+			event.preventDefault();
+			event.stopImmediatePropagation();
+			return;
+		}
+		executeMobileShortcut(slot);
+	});
 }
 
 /**
@@ -222,54 +468,14 @@ MobileUI.init = function init() {
 		toggleButtons();
 		stopPropagation(e);
 	});
-	// Number key buttons
-	const nKeyMap = [
-		['#n1Button', 49],
-		['#n2Button', 50],
-		['#n3Button', 51],
-		['#n4Button', 52],
-		['#n5Button', 53],
-		['#n6Button', 54],
-		['#n7Button', 55],
-		['#n8Button', 56],
-		['#n9Button', 57]
-	];
-
-	// Letter key buttons
-	const letterKeyMap = [
-		['#qButton', 81],
-		['#wButton', 87],
-		['#eButton', 69],
-		['#rButton', 82],
-		['#tButton', 84],
-		['#yButton', 89],
-		['#uButton', 85],
-		['#iButton', 73],
-		['#oButton', 79],
-		['#aButton', 65],
-		['#sButton', 83],
-		['#dButton', 68],
-		['#fButton', 70],
-		['#gButton', 71],
-		['#hButton', 72],
-		['#jButton', 74],
-		['#kButton', 75],
-		['#lButton', 76]
-	];
-
-	[...nKeyMap, ...letterKeyMap].forEach(([selector, keyCode]) => {
-		bindButton(root, selector, e => {
-			logKeyPress(keyCode);
-			stopPropagation(e);
+	MOBILE_SHORTCUT_BUTTON_GROUPS.forEach(group => {
+		group.forEach((selector, slot) => {
+			const button = root.querySelector(selector);
+			if (button) {
+				bindMobileShortcutButton(button, slot);
+			}
 		});
 	});
-
-	for (let slot = 0; slot < 9; slot++) {
-		bindButton(root, `#f${slot + 1}Button`, e => {
-			executeMobileShortcut(slot);
-			stopPropagation(e);
-		});
-	}
 
 	if (!shortcutUpdateHooked) {
 		const previousOnUpdate = ShortCut.onUpdate;
@@ -282,9 +488,10 @@ MobileUI.init = function init() {
 		shortcutUpdateHooked = true;
 	}
 	renderMobileShortcutButtons();
+	updateShortcutButtonVisibility();
 
 	bindButton(root, '#f10Button', e => {
-		logKeyPress(121);
+		toggleMobileShortcutWindow();
 		stopPropagation(e);
 	});
 	bindButton(root, '#f12Button', e => {
@@ -405,44 +612,12 @@ function toggleButtons() {
 			}
 		});
 
-		// Hide F-key buttons
-		for (let i = 1; i <= 9; i++) {
-			const fBtn = root.querySelector(`#f${i}Button`);
-			if (fBtn) {
-				fBtn.classList.add('disabled');
-			}
-		}
-
-		// Hide number, letter buttons
-		['n', 'q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'].forEach(key => {
-			const btn =
-				root.querySelector(`#${key}Button`) || root.querySelector(`#${key}${key === 'n' ? '' : 'B'}utton`);
-			if (btn) {
-				btn.classList.add('disabled');
-			}
-		});
-
-		// Hide number buttons specifically
-		for (let i = 1; i <= 9; i++) {
-			const nBtn = root.querySelector(`#n${i}Button`);
-			if (nBtn) {
-				nBtn.classList.add('disabled');
-			}
-		}
-
-		// Hide letter buttons
-		['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'].forEach(key => {
-			const btn = root.querySelector(`#${key}Button`);
-			if (btn) {
-				btn.classList.add('disabled');
-			}
-		});
-
 		if (Session.TouchTargeting) {
 			toggleTouchTargeting();
 		}
 
 		showButtons = false;
+		updateShortcutButtonVisibility();
 	} else {
 		[
 			'#leftBar',
@@ -460,14 +635,8 @@ function toggleButtons() {
 			}
 		});
 
-		for (let i = 1; i <= 9; i++) {
-			const fBtn = root.querySelector(`#f${i}Button`);
-			if (fBtn) {
-				fBtn.classList.remove('disabled');
-			}
-		}
-
 		showButtons = true;
+		updateShortcutButtonVisibility();
 	}
 }
 
@@ -476,7 +645,15 @@ function toggleButtons() {
  */
 function switchSkillButtons() {
 	activeShortcutRow = (activeShortcutRow + 1) % 4;
+	updateShortcutButtonVisibility();
 	renderMobileShortcutButtons();
+}
+
+function toggleMobileShortcutWindow() {
+	if (!ShortCut.__active) {
+		ShortCut.append();
+	}
+	ShortCut.onShortCut({ cmd: 'TOGGLE_ALL' });
 }
 
 /**

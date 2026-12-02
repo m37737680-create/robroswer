@@ -239,6 +239,12 @@ ShortCut.onShortCut = function onShortCut(key) {
 			_preferences.save();
 			this._host.style.height = `${_preferences.size * 34}px`;
 			break;
+
+		case 'TOGGLE_ALL':
+			_preferences.size = _preferences.size === 4 ? 0 : 4;
+			_preferences.save();
+			this._host.style.height = `${_preferences.size * 34}px`;
+			break;
 	}
 };
 
@@ -731,6 +737,29 @@ ShortCut.setSkillDelay = function setSkillDelay(ID, delay) {
 	});
 };
 
+ShortCut.removeAtIndex = function removeAtIndex(index) {
+	if (!Number.isInteger(index) || index < 0 || index >= _list.length) {
+		return;
+	}
+
+	const entry = _list[index];
+	if (!entry || !entry.ID) {
+		return;
+	}
+
+	const container = ShortCut.getRoot().querySelector(`.container[data-index="${index}"]`);
+	if (container) {
+		container.innerHTML = '';
+		container.removeAttribute('data-tooltip');
+	}
+
+	entry.isSkill = 0;
+	entry.ID = 0;
+	entry.count = 0;
+	ShortCut.onChange(index, 0, 0, 0);
+	ShortCut.onUpdate();
+};
+
 /**
  * Remove an element from shortcut
  *
@@ -814,7 +843,14 @@ function onDrop(event, target) {
 			break;
 
 		case 'ShortCut':
-			ShortCut.removeElement(element.isSkill, element.ID, row, element.isSkill ? element.count : null);
+			if (data.index === index) {
+				break;
+			}
+			if (Number.isInteger(data.index)) {
+				ShortCut.removeAtIndex(data.index);
+			} else {
+				ShortCut.removeElement(element.isSkill, element.ID, row, element.isSkill ? element.count : null);
+			}
 			ShortCut.addElement(index, element.isSkill, element.ID, element.count);
 			ShortCut.onChange(index, element.isSkill, element.ID, element.count);
 			break;
@@ -852,6 +888,7 @@ function onDragStart(event, icon) {
 			(window._OBJ_DRAG_ = {
 				type: _list[index].isSkill ? 'skill' : 'item',
 				from: 'ShortCut',
+				index,
 				data: _list[index]
 			})
 		)
