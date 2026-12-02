@@ -58,6 +58,8 @@ replace_conf() {
 rsync -a --delete --no-owner --no-group --chmod=u+rwX \
 	--exclude='.git/' \
 	--exclude='/conf??????/' \
+	--exclude='/npc/' \
+	--exclude='/db/' \
 	--exclude='*.o' \
 	--exclude='*.d' \
 	--exclude='*.pid' \
@@ -68,6 +70,29 @@ rsync -a --delete --no-owner --no-group --chmod=u+rwX \
 	/source/rathena/ /rathena/
 
 cd /rathena
+
+pcre_compat_source=/usr/local/share/rathena-pcre2-compat
+pcre_compat_dir=/tmp/rathena-pcre2-compat
+mkdir -p "$pcre_compat_dir/include" "$pcre_compat_dir/lib" "$pcre_compat_dir/bin"
+cp "$pcre_compat_source/pcre.h" "$pcre_compat_dir/include/pcre.h"
+g++ -std=c++17 -fPIC -shared \
+	-I"$pcre_compat_dir/include" \
+	"$pcre_compat_source/pcre.cpp" \
+	-lpcre2-8 \
+	-Wl,-soname,libpcre.so \
+	-o "$pcre_compat_dir/lib/libpcre.so"
+cat > "$pcre_compat_dir/bin/pcre-config" <<EOF
+#!/bin/sh
+case "\${1:-}" in
+	--version) echo "PCRE2 compatibility layer" ;;
+	--cflags) echo "-I$pcre_compat_dir/include" ;;
+	--libs) echo "-L$pcre_compat_dir/lib -lpcre" ;;
+	*) exit 1 ;;
+esac
+EOF
+chmod 0555 "$pcre_compat_dir/bin/pcre-config"
+export PATH="$pcre_compat_dir/bin:$PATH"
+export LD_LIBRARY_PATH="$pcre_compat_dir/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 # Allow claiming a roulette prize as soon as the server has selected it.
 roulette_source=src/map/clif.cpp
@@ -174,7 +199,11 @@ until MYSQL_PWD="$db_password" mysql -h"$db_host" -u"$db_user" -e "SELECT 1" > /
 done
 
 
-./configure --enable-packetver="$packetver"
+./configure --enable-packetver="$packetver" --with-pcre="$pcre_compat_dir"
+if ! grep -Eq '^HAVE_PCRE[[:space:]]*=[[:space:]]*yes$' src/map/Makefile; then
+	echo "The PCRE2 compatibility layer was not enabled in the rAthena build" >&2
+	exit 1
+fi
 make clean
 make server
 

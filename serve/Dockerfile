@@ -10,6 +10,7 @@ RUN apt-get update \
 		git \
 		libmariadb-dev \
 		libmariadb-dev-compat \
+		libpcre2-dev \
 		libssl-dev \
 		mariadb-client \
 		rsync \
@@ -23,6 +24,7 @@ RUN apt-get update \
 WORKDIR /rathena
 
 COPY entrypoint.sh /usr/local/bin/rathena-entrypoint
+COPY pcre2-compat /usr/local/share/rathena-pcre2-compat
 RUN sed -i 's/\r$//' /usr/local/bin/rathena-entrypoint \
 	&& chmod 0555 /usr/local/bin/rathena-entrypoint
 

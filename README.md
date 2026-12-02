@@ -209,10 +209,18 @@ Il pannello phpMyAdmin è pubblicato solo su `127.0.0.1` per impostazione
 predefinita. Per renderlo raggiungibile da un altro host, usa un tunnel SSH
 oppure imposta `PHPMYADMIN_BIND_ADDRESS` consapevolmente.
 
-Il container dell'emulatore usa Ubuntu 26.04. Su questa base non è disponibile
-il pacchetto legacy PCRE1 richiesto dall'attuale codice rAthena: la compilazione
-disabilita quindi `PCRE_SUPPORT` e le funzioni script `preg_match` e
-`defpattern` non sono disponibili finché rAthena non viene portato a PCRE2.
+Il container dell'emulatore usa Ubuntu 26.04 e PCRE2. Poiché la versione
+corrente di rAthena usa ancora le API PCRE1, `entrypoint.sh` compila un piccolo
+adattatore compatibile verso PCRE2 e abilita `PCRE_SUPPORT`, incluse le funzioni
+script `preg_match` e `defpattern`. L'adattatore copre le API e le opzioni
+attualmente usate da rAthena in questo repository; non aggiunge PCRE1, ormai
+legacy e non disponibile nei repository Ubuntu 26.04.
+Le directory `serve/rathena/npc` e `serve/rathena/db` sono montate direttamente
+nel container in sola lettura. Le modifiche locali diventano visibili nel
+runtime senza ricreare l'immagine Docker; per applicarle in gioco serve il
+comando di reload rAthena appropriato (per gli NPC, `@reloadscript`).
+L'entrypoint esclude entrambe dalla sincronizzazione sul volume di build per
+non sovrascrivere i mount read-only.
 
 L'immagine MariaDB usa `13.1.2` e monta il datadir standard `db/dbdata`.
 L'eventuale datadir della versione 12.3 viene conservato separatamente come
