@@ -112,7 +112,7 @@ export function createQuest(config) {
 		}
 
 		if (renewLayout) {
-			this.draggable('.titlebar');
+			this.draggable('.quest-top-panel');
 
 			const closeBtn = root.querySelector('.close-quest-container-btn');
 			if (closeBtn) {
