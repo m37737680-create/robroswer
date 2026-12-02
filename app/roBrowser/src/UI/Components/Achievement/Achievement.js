@@ -138,6 +138,14 @@ class AchievementComponent extends GUIComponent {
 	}
 
 	onAppend() {
+		if (this._host.classList.contains('mobile-ui-enabled')) {
+			const scale = window.innerWidth <= 370 ? 0.46 : 0.52;
+			const maxLeft = Math.max(0, window.innerWidth - 750 * scale);
+			const maxTop = Math.max(0, window.innerHeight - 468 * scale);
+			_preferences.x = Math.min(Math.max(0, _preferences.x), maxLeft);
+			_preferences.y = Math.min(Math.max(0, _preferences.y), maxTop);
+		}
+
 		this._host.style.left = `${_preferences.x}px`;
 		this._host.style.top = `${_preferences.y}px`;
 		this._fixPositionOverflow();

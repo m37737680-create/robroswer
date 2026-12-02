@@ -149,7 +149,7 @@ export function createQuest(config) {
 				activeList.style.display = '';
 			}
 
-			this.draggable('.titlebar');
+			this.draggable('.header');
 		}
 	};
 
