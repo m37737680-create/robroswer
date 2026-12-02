@@ -158,6 +158,9 @@ class GUIComponent {
 		this._host.id = this.name;
 		this._host.style.zIndex = '50';
 		this._host.style.position = 'absolute';
+		if (document.body.classList.contains('mobile-ui-enabled')) {
+			this._host.classList.add('mobile-ui-enabled');
+		}
 
 		// Attach Shadow DOM (open for devtools inspection)
 		this._shadow = this._host.attachShadow({ mode: 'open' });

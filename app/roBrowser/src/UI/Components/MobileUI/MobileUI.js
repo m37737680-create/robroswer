@@ -690,6 +690,10 @@ function setMobileComponentStyles(enabled) {
 	const chatHost = ChatBox._host;
 	const autoCombat = UIManager.components.AutoCombat;
 
+	for (const component of Object.values(UIManager.components)) {
+		component?._host?.classList.toggle('mobile-ui-enabled', enabled);
+	}
+
 	chatHost?.classList.toggle('mobile-ui-enabled', enabled);
 	chatHost?.classList.toggle(
 		'mobile-chat-open',
