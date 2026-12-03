@@ -172,6 +172,7 @@ window.ROConfigBase = {
   enableDmgSuffix: false,
   enableHomunAutoFeed: false,
   enableMapName: false,
+  enableRefineUI: true,
 
   FirstPersonCamera: false,
 
