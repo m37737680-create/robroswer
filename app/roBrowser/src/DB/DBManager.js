@@ -473,6 +473,7 @@ class DB {
 				}
 
 				if (DB.index === DB.count) {
+					registerMissingEnchantGroups();
 					DB.isLoaded = true;
 					// Force cleanup of DB file data (lua, txt, csv, bson blobs) that are no longer needed
 					// gl is null here because we may not have a WebGL context yet during lazy loading
@@ -5915,6 +5916,125 @@ function loadItemReformFile(filename, callback, onEnd) {
 		},
 		onEnd
 	);
+}
+
+function registerMissingEnchantGroups() {
+	if (EnchantListTable[33]) {
+		return;
+	}
+
+	const resolveItem = base => ({
+		base: base,
+		id: DB.getItemIdfromBase(base) || 0
+	});
+	const createMaterials = entries =>
+		entries.map(([base, count]) => ({
+			...resolveItem(base),
+			count: count
+		}));
+	const createPerfectEnchants = (names, materials) =>
+		Object.fromEntries(
+			names.map(name => [
+				name,
+				{
+					...resolveItem(name),
+					zeny: 100000,
+					materials: createMaterials(materials)
+				}
+			])
+		);
+	const createUpgrades = (prefixes, withSecondMaterial) => {
+		const costs = [200000, 300000, 400000, 500000];
+		const materials = [40, 60, 80, 100];
+		const secondMaterials = [10, 15, 20, 25];
+		const upgrades = [];
+
+		prefixes.forEach(prefix => {
+			for (let level = 1; level <= 4; level++) {
+				const source = prefix + level;
+				const result = prefix + (level + 1);
+				const requiredMaterials = [['EP17_1_EVT02', materials[level - 1]]];
+				if (withSecondMaterial) {
+					requiredMaterials.push(['EP17_1_EVT39', secondMaterials[level - 1]]);
+				}
+				upgrades.push([
+					source,
+					{
+						...resolveItem(source),
+						result: resolveItem(result),
+						zeny: costs[level - 1],
+						materials: createMaterials(requiredMaterials)
+					}
+				]);
+			}
+		});
+
+		return Object.fromEntries(upgrades);
+	};
+	const createSlot = (slot, perfect, upgrade) => ({
+		slot: slot,
+		require: { zeny: 0, materials: [] },
+		successRate: 0,
+		gradeBonus: {},
+		random: {},
+		perfect: perfect,
+		upgrade: upgrade
+	});
+
+	const group33Targets = [
+		'Beam_Claymore_AD',
+		'Meuchler_AD',
+		'Blasti_AD',
+		'Virtual_Bow_AD',
+		'MH_P89_AD',
+		'AC_B44_AD',
+		'HR_S55_AD',
+		'Burning_Knuckle_AD',
+		'Cannon_Rapier_AD',
+		'Saphir_Hall_AD',
+		'Ultio_Spes_AD',
+		'Rutilus_Stick_AD',
+		'ElectricFox_AD',
+		'Circuit_Board_AD',
+		'Kuroiro_AD',
+		'Boost_Lance_AD'
+	];
+	const eventMaterial = 'EP17_1_EVT02';
+	const rareMaterial = 'EP17_1_EVT39';
+
+	EnchantListTable[33] = {
+		id: 33,
+		slotOrder: [3, 2],
+		targetItems: group33Targets.map(resolveItem),
+		condition: { minRefine: 0, minGrade: 0 },
+		allowRandomOption: true,
+		reset: { enabled: true, rate: 100000, zeny: 500000, materials: [] },
+		caution: '',
+		slots: {
+			3: createSlot(
+				3,
+				createPerfectEnchants(
+					['Sharp1', 'Hit_Plus1', 'Attack_Delay_1', 'Caster1'],
+					[[eventMaterial, 20]]
+				),
+				createUpgrades(['Sharp', 'Hit_Plus', 'Attack_Delay_', 'Caster'], false)
+			),
+			2: createSlot(
+				2,
+				createPerfectEnchants(
+					['Expert_Archer1', 'Expert_Fighter1', 'Expert_Magician1'],
+					[
+						[eventMaterial, 20],
+						[rareMaterial, 5]
+					]
+				),
+				createUpgrades(
+					['Expert_Archer', 'Expert_Fighter', 'Expert_Magician'],
+					true
+				)
+			)
+		}
+	};
 }
 
 /**

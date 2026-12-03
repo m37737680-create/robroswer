@@ -1956,7 +1956,11 @@ Enchant.onOpenEnchantUI = function onOpenEnchantUI(groupId) {
 	EnchantState.groupId = Number(groupId);
 	EnchantState.group = DB.getEnchantGroup(EnchantState.groupId);
 	if (!EnchantState.group) {
-		UIManager.showErrorBox('Enchant data missing for group ' + groupId + '.');
+		const message = 'Enchant data missing for group ' + groupId + '.';
+		console.error('[Enchant] ' + message);
+		onRequestClose();
+		UIManager.showMessageBox(message, 'ok');
+		return;
 	}
 	Enchant.append();
 	Enchant.ui.show();

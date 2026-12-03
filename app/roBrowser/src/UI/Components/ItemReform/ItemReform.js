@@ -63,7 +63,7 @@ function _root() {
  */
 ItemReform.onKeyDown = function onKeyDown(event) {
 	if (event.which === KEYS.ESCAPE || event.key === 'Escape') {
-		ItemReform.remove();
+		onRequestReformClose();
 		event.preventDefault();
 		event.stopImmediatePropagation();
 	}
@@ -85,7 +85,7 @@ ItemReform.onAppend = function onAppend() {
 		reformEnabled.style.display = 'none';
 	}
 	if (reformDisabled) {
-		reformDisabled.style.display = 'inline-block';
+		reformDisabled.style.display = 'block';
 	}
 };
 
@@ -268,26 +268,28 @@ function onOpenReformUI(pkt) {
 
 		const reformids = DB.findReformListByItemID(pkt.ITID);
 
-		const item = Inventory.getUI().getItemById(pkt.ITID);
-
-		if (!item) {
+		if (!reformids || !reformids.length) {
+			console.error('Item with ID', pkt.ITID, 'not found in Reform List.');
+			onRequestReformClose();
 			return false;
 		}
 
+		const item = Inventory.getUI().getItemById(pkt.ITID);
 		ReformUIState.itemId = pkt.ITID;
 
-		if (reformids) {
-			ReformInfo = DB.getAllReformInfos(reformids);
-			checkReformCriteria();
-			ItemReform.append();
+		ReformInfo = DB.getAllReformInfos(reformids);
+		checkReformCriteria();
+		ItemReform.append();
 
-			const root = _root();
-			const itemText = root.querySelector('.item_text');
-			if (itemText) {
-				itemText.textContent = DB.getItemName(item);
-			}
-		} else {
-			console.warn('Item with ID', pkt.itemId, 'not found in Reform List.');
+		const root = _root();
+		const itemText = root.querySelector('.item_text');
+		if (itemText) {
+			const groupName = DB.getBasefromItemID(pkt.ITID);
+			const fallbackName = groupName ? groupName.replace(/_/g, ' ') : 'ID ' + pkt.ITID;
+			const itemInfo = DB.getItemInfo(pkt.ITID);
+			const itemName = item ? DB.getItemName(item) : itemInfo && itemInfo.identifiedDisplayName;
+			itemText.textContent =
+				itemName && itemName !== 'Unknown Item' ? itemName : fallbackName;
 		}
 	}
 }
@@ -330,7 +332,7 @@ function checkReformCriteria() {
 	}
 
 	if (!availableMats) {
-		showMessage(DB.getMessage(3856));
+		showMessage(DB.getMessage(3856, 'Nessun oggetto idoneo alla riforma nell\'inventario.'));
 	}
 }
 
@@ -384,6 +386,15 @@ function onMaterialSelect(element) {
 	}
 
 	ReformUIState.index = item.index;
+	const root = _root();
+	const reformEnabled = root.querySelector('.reform_enabled');
+	const reformDisabled = root.querySelector('.reform_disabled');
+	if (reformEnabled) {
+		reformEnabled.style.display = 'none';
+	}
+	if (reformDisabled) {
+		reformDisabled.style.display = 'block';
+	}
 
 	SelectedReformInfo = ReformInfo.find(info => info.BaseItemId === item.ITID);
 
@@ -393,7 +404,6 @@ function onMaterialSelect(element) {
 
 	UpdatePossibleReformUI(item, SelectedReformInfo);
 
-	const root = _root();
 	const availableMatList = root.querySelector('.available_material_list');
 	if (!availableMatList) {
 		return;
@@ -421,7 +431,7 @@ function onMaterialSelect(element) {
 		}
 	});
 
-	showMessage(DB.getMessage(3855));
+	showMessage(DB.getMessage(3855, 'Oggetto selezionato.'));
 }
 
 /**
@@ -552,25 +562,21 @@ function UpdatePossibleReformUI(item, info) {
 
 	materialDiv.innerHTML = '';
 
-	const sortedMaterials = info.Materials.slice().sort((a, b) => a.MaterialItemID - b.MaterialItemID);
-	const limitedMaterials = sortedMaterials.slice(0, 6);
+	const requiredMaterials = new Map();
+	for (const material of info.Materials) {
+		const itemId = material.MaterialItemID;
+		requiredMaterials.set(itemId, (requiredMaterials.get(itemId) || 0) + material.Amount);
+	}
+	const limitedMaterials = Array.from(requiredMaterials, ([MaterialItemID, Amount]) => ({
+		MaterialItemID: MaterialItemID,
+		Amount: Amount
+	}))
+		.sort((a, b) => a.MaterialItemID - b.MaterialItemID)
+		.slice(0, 6);
 
-	let withenoughMat = 0;
 	limitedMaterials.forEach(material => {
 		const mat_it = DB.getItemInfo(material.MaterialItemID);
-		const mat_item = Inventory.getUI().getItemById(material.MaterialItemID);
-		let inventory_mat_count;
-
-		if (!mat_item) {
-			inventory_mat_count = 0;
-		} else {
-			inventory_mat_count =
-				mat_item.type === ItemType.WEAPON || mat_item.type === ItemType.ARMOR ? 1 : mat_item.count;
-		}
-
-		if (inventory_mat_count >= material.Amount) {
-			withenoughMat++;
-		}
+		const inventory_mat_count = getInventoryMaterialCount(material.MaterialItemID);
 
 		const itemClass = inventory_mat_count >= material.Amount ? '' : 'red';
 
@@ -591,16 +597,26 @@ function UpdatePossibleReformUI(item, info) {
 		});
 	});
 
-	if (withenoughMat >= limitedMaterials.length) {
-		const reformDisabled = root.querySelector('.reform_disabled');
-		const reformEnabled = root.querySelector('.reform_enabled');
-		if (reformDisabled) {
-			reformDisabled.style.display = 'none';
-		}
-		if (reformEnabled) {
-			reformEnabled.style.display = 'inline-block';
-		}
+	const hasEnoughMaterials = Array.from(requiredMaterials).every(
+		([itemId, amount]) => getInventoryMaterialCount(itemId) >= amount
+	);
+	const reformDisabled = root.querySelector('.reform_disabled');
+	const reformEnabled = root.querySelector('.reform_enabled');
+	if (reformDisabled) {
+		reformDisabled.style.display = hasEnoughMaterials ? 'none' : 'block';
 	}
+	if (reformEnabled) {
+		reformEnabled.style.display = hasEnoughMaterials ? 'inline-block' : 'none';
+	}
+}
+
+function getInventoryMaterialCount(itemId) {
+	return GetInventoryItemsById(itemId).reduce((count, item) => {
+		if (item.type === ItemType.WEAPON || item.type === ItemType.ARMOR) {
+			return count + 1;
+		}
+		return count + (Number(item.count) || 0);
+	}, 0);
 }
 
 /**
