@@ -54,6 +54,8 @@ import PACKET from 'Network/PacketStructure.js';
 import PACKETVER from 'Network/PacketVerManager.js';
 import MemoryManager from 'Core/MemoryManager.js';
 
+const isTouchDevice = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0;
+
 //Pet
 //MapName
 
@@ -472,12 +474,17 @@ class DB {
 					DB.onProgress(DB.index, DB.count);
 				}
 
+				if (isTouchDevice) {
+					MemoryManager.forceClean(null, /\.(lub|lua|txt|csv|bson)$/i);
+				}
+
 				if (DB.index === DB.count) {
 					registerMissingEnchantGroups();
 					DB.isLoaded = true;
-					// Force cleanup of DB file data (lua, txt, csv, bson blobs) that are no longer needed
-					// gl is null here because we may not have a WebGL context yet during lazy loading
-					MemoryManager.forceClean(null, /\.(lub|lua|txt|csv|bson)$/i);
+					if (!isTouchDevice) {
+						// Keep the existing desktop cleanup behavior.
+						MemoryManager.forceClean(null, /\.(lub|lua|txt|csv|bson)$/i);
+					}
 				}
 			};
 		}
