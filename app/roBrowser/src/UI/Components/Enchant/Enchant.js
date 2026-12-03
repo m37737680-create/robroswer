@@ -243,6 +243,31 @@ function getUpgradeCandidates(item, group) {
 	return candidates;
 }
 
+function getSupportedActions(group) {
+	const supportedActions = {
+		random: false,
+		perfect: false,
+		upgrade: false,
+		reset: false
+	};
+	if (!group) {
+		return supportedActions;
+	}
+
+	Object.values(group.slots || {}).forEach(slot => {
+		if (!slot) {
+			return;
+		}
+		supportedActions.random = supportedActions.random || !!(slot.random && Object.keys(slot.random).length);
+		supportedActions.perfect =
+			supportedActions.perfect || !!(slot.perfect && Object.keys(slot.perfect).length);
+		supportedActions.upgrade =
+			supportedActions.upgrade || !!(slot.upgrade && Object.keys(slot.upgrade).length);
+	});
+	supportedActions.reset = !!(group.reset && group.reset.enabled);
+	return supportedActions;
+}
+
 function setStatus(message, isError) {
 	const root = _root();
 	if (!root) {
@@ -889,7 +914,7 @@ function renderMaterials(materials) {
 	});
 }
 
-function renderEnchantList(entries, selectedKey) {
+function renderEnchantList(entries, selectedKey, emptyMessage) {
 	const root = _root();
 	if (!root) {
 		return;
@@ -900,6 +925,12 @@ function renderEnchantList(entries, selectedKey) {
 	}
 	list.innerHTML = '';
 	if (!entries || !entries.length) {
+		if (emptyMessage) {
+			const empty = document.createElement('div');
+			empty.className = 'enchant_list_empty';
+			empty.textContent = emptyMessage;
+			list.appendChild(empty);
+		}
 		return;
 	}
 	entries.forEach(entry => {
@@ -987,7 +1018,7 @@ function renderItemList() {
 	if (!candidates.length) {
 		const empty = document.createElement('div');
 		empty.className = 'item_list_empty';
-		empty.textContent = 'No enchantable items.';
+		empty.textContent = 'No compatible items in inventory for this enchant group.';
 		list.appendChild(empty);
 		return;
 	}
@@ -1084,15 +1115,18 @@ function renderSlots() {
 	});
 }
 
-function updateTabs(availability) {
+function updateTabs(supportedActions) {
 	const root = _root();
 	if (!root) {
 		return;
 	}
 	root.querySelectorAll('.action_tabs .tab').forEach(tab => {
 		const action = tab.dataset.action;
+		const disabled = !supportedActions || !supportedActions[action];
 		tab.classList.toggle('active', EnchantState.action === action);
-		tab.classList.toggle('disabled', availability && availability[action] === false);
+		tab.classList.toggle('disabled', disabled);
+		tab.disabled = disabled;
+		tab.setAttribute('aria-disabled', String(disabled));
 	});
 	updateSubpageSkin();
 	updateMenuSkin();
@@ -1148,6 +1182,11 @@ function refreshActionContent() {
 	}
 	const group = EnchantState.group;
 	const item = EnchantState.item;
+	const supportedActions = getSupportedActions(group);
+	if (!supportedActions[EnchantState.action]) {
+		const nextAction = Object.keys(supportedActions).find(action => supportedActions[action]);
+		EnchantState.action = nextAction || 'random';
+	}
 	let actionReady = false;
 	const availability = {
 		random: false,
@@ -1191,12 +1230,7 @@ function refreshActionContent() {
 			availability.reset = true;
 		}
 
-		if (!availability[EnchantState.action]) {
-			const nextAction = Object.keys(availability).find(key => availability[key]);
-			EnchantState.action = nextAction || EnchantState.action;
-		}
-
-		updateTabs(availability);
+		updateTabs(supportedActions);
 		updateActionSections();
 
 		if (EnchantState.action === 'random') {
@@ -1347,12 +1381,26 @@ function refreshActionContent() {
 			}
 		}
 	} else {
-		updateTabs(availability);
+		updateTabs(supportedActions);
 		updateActionSections();
 		renderCosts(null, 0, []);
 	}
 
-	renderEnchantList(listEntries, selectedKey);
+	let emptyMessage = '';
+	if (!item) {
+		emptyMessage = 'Select a compatible item from your inventory.';
+	} else if (EnchantState.action === 'perfect' && !availability.perfect) {
+		emptyMessage = 'No perfect enchant is available for the next slot.';
+	} else if (EnchantState.action === 'upgrade' && !availability.upgrade) {
+		emptyMessage = 'This item has no enchant that can be upgraded.';
+	} else if (EnchantState.action === 'reset') {
+		emptyMessage = availability.reset
+			? 'Reset will clear all enchant slots.'
+			: 'This item has no enchant to reset.';
+	} else if (EnchantState.action === 'random' && !availability.random) {
+		emptyMessage = 'No normal enchant is configured for the next slot.';
+	}
+	renderEnchantList(listEntries, selectedKey, emptyMessage);
 	updateActionButton(actionReady);
 }
 
