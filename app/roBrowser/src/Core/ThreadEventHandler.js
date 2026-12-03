@@ -30,6 +30,25 @@ function sendLog() {
 	postMessage({ type: 'THREAD_LOG', data: Array.prototype.slice.call(arguments, 0) });
 }
 
+function getTransferableBuffers(data) {
+	const buffers = [];
+	const seen = new Set();
+
+	if (!data || typeof data !== 'object') {
+		return buffers;
+	}
+
+	for (const key of Object.keys(data)) {
+		const value = data[key];
+		if (ArrayBuffer.isView(value) && value.buffer instanceof ArrayBuffer && !seen.has(value.buffer)) {
+			seen.add(value.buffer);
+			buffers.push(value.buffer);
+		}
+	}
+
+	return buffers;
+}
+
 /**
  * Receiving data, process action
  *
@@ -151,6 +170,11 @@ onmessage = function receive(event) {
 			};
 
 			map.ondata = function (type, data) {
+				if (type === 'MAP_ALTITUDE' || type === 'MAP_GROUND' || type === 'MAP_MODELS') {
+					postMessage({ type: type, data: data }, getTransferableBuffers(data));
+					return;
+				}
+
 				postMessage({ type: type, data: data });
 			};
 
