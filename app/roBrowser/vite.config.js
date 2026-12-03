@@ -161,6 +161,7 @@ export default defineConfig({
 		}
 	},
 	build: {
+		target: 'ios15',
 		sourcemap: false, // Saves RAM
 		minify: false, // Makes the build run much faster
 		outDir: 'dist/Web',
