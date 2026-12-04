@@ -18,8 +18,8 @@ $this->loginRequired();
 		</tr>
 		<?php foreach($stafflist as $trow):?>
 			<tr >
-				<td><?php echo $trow->account_name?></td>
-				<td><?php echo $trow->prefered_name?></td>
+				<td><?php echo htmlspecialchars($trow->account_name, ENT_QUOTES, 'UTF-8') ?></td>
+				<td><?php echo htmlspecialchars($trow->prefered_name, ENT_QUOTES, 'UTF-8') ?></td>
 				<td><?php echo Flux::message('SDGroup'. $trow->team) ?></td>
 				<td>
 					<?php if($trow->emailalerts=='1'): ?>
@@ -55,7 +55,7 @@ $this->loginRequired();
 			<th>Enable Emails</th>
 		</tr>
 		<tr>
-			<td><input type="text" name="account_name" value="<?php echo $session->account->userid ?>" readonly="readonly" /></td>
+			<td><input type="text" name="account_name" value="<?php echo htmlspecialchars($session->account->userid, ENT_QUOTES, 'UTF-8') ?>" readonly="readonly" /></td>
 			<td><input type="text" name="prefered_name" /></td>
 			<td><select name="team"><option value="1"><?php echo Flux::message('SDGroup1') ?></option><option value="2"><?php echo Flux::message('SDGroup2') ?></option><option value="3"><?php echo Flux::message('SDGroup3') ?></option></select></td>
 			<td><input type="checkbox" name="emailalerts" value="1" /></td>

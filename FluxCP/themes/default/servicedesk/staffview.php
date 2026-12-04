@@ -1,6 +1,17 @@
 <?php
 if (!defined('FLUX_ROOT')) exit;
 $this->loginRequired();
+$safeHttpsUrl = static function ($value) {
+	if (!is_string($value) || !filter_var($value, FILTER_VALIDATE_URL)) {
+		return false;
+	}
+
+	if (strtolower((string)parse_url($value, PHP_URL_SCHEME)) !== 'https') {
+		return false;
+	}
+
+	return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+};
 ?>
 <?php if($ticketlist): ?>
 <h2><?php echo Flux::message('SDHeaderID') ?><?php echo htmlspecialchars($trow->ticket_id) ?> - <?php echo htmlspecialchars($trow->subject) ?> - Staff Area</h2>
@@ -37,22 +48,25 @@ $this->loginRequired();
 			<th>Subject</th>
 				<td colspan="3"><?php echo nl2br($trow->subject) ?></td>
 		</tr>
-		<?php if($trow->chatlink!='0'): ?>
+		<?php $chatlink = $safeHttpsUrl($trow->chatlink); ?>
+		<?php if($chatlink !== false): ?>
 		<tr>
 			<th>Chat Logs</th>
-			<td colspan="3"><a href="<?php echo htmlspecialchars($trow->chatlink) ?>" target="_blank"><?php echo htmlspecialchars($trow->chatlink) ?></a></td></tr>
+			<td colspan="3"><a href="<?php echo $chatlink ?>" target="_blank" rel="noopener noreferrer"><?php echo $chatlink ?></a></td></tr>
 		</tr>
 		<?php endif ?>
-		<?php if($trow->sslink!='0'): ?>
+		<?php $sslink = $safeHttpsUrl($trow->sslink); ?>
+		<?php if($sslink !== false): ?>
 		<tr>
 			<th>Screenshots</th>
-			<td colspan="3"><a href="<?php echo $trow->sslink ?>" target="_blank"><img src="<?php echo $trow->sslink ?>" width="100px" height="100"></a></td></tr>
+			<td colspan="3"><a href="<?php echo $sslink ?>" target="_blank" rel="noopener noreferrer"><img src="<?php echo $sslink ?>" width="100px" height="100"></a></td></tr>
 		</tr>
 		<?php endif ?>
-		<?php if($trow->videolink!='0'): ?>
+		<?php $videolink = $safeHttpsUrl($trow->videolink); ?>
+		<?php if($videolink !== false): ?>
 		<tr>
 			<th>Video Capture</th>
-			<td colspan="3"><?php echo htmlspecialchars($trow->videolink) ?></td></tr>
+			<td colspan="3"><?php echo $videolink ?></td></tr>
 		</tr>
 		<?php endif ?>
 		<tr>
@@ -70,9 +84,9 @@ $this->loginRequired();
 		<tr>
 			<th width="100">Reply By</th>
 			<td><?php if($rrow->isstaff==1): ?>
-					<font color="<?php echo Flux::config('StaffReplyColour') ?>"><?php echo $rrow->author ?></font>
+					<font color="<?php echo htmlspecialchars(Flux::config('StaffReplyColour'), ENT_QUOTES, 'UTF-8') ?>"><?php echo htmlspecialchars($rrow->author, ENT_QUOTES, 'UTF-8') ?></font>
 				<?php elseif($rrow->isstaff==0): ?>
-					<?php echo $rrow->author ?>
+					<?php echo htmlspecialchars($rrow->author, ENT_QUOTES, 'UTF-8') ?>
 				<?php endif ?></td>
 		</tr>
 		<?php if($rrow->text!='0'): ?>
@@ -85,12 +99,12 @@ $this->loginRequired();
 		<?php if($rrow->action!='0'): ?>
 		<tr>
 			<th>Action</th>
-			<td><?php echo $rrow->action ?></td>
+			<td><?php echo htmlspecialchars($rrow->action, ENT_QUOTES, 'UTF-8') ?></td>
 		</tr>
 		<?php endif ?>
 		<tr>
 			<th>Timestamp</th>
-			<td><?php echo $rrow->timestamp ?></td>
+			<td><?php echo htmlspecialchars($rrow->timestamp, ENT_QUOTES, 'UTF-8') ?></td>
 		</tr>
 		</tbody>
 	</table><br />
@@ -122,7 +136,7 @@ $this->loginRequired();
 					<tr><td><?php echo Flux::message('SDRespTable2') ?>:</td><td><input type="radio" name="secact" value="2" /></td></tr>
 					<tr><td><?php echo Flux::message('SDRespTable3') ?>:</td><td><input type="radio" name="secact" value="3" /></td></tr>
 					<?php if(Flux::config('SDEnableCreditRewards')):?>
-					<tr><td><?php echo Flux::message('SDRespTable7') ?>: <input type="number" value="<?php echo Flux::config('SDCreditReward') ?>" name="award_credits" style="width:50px;"/></td><td><input type="radio" name="secact" value="7" /></td></tr>
+					<tr><td><?php echo Flux::message('SDRespTable7') ?>: <?php echo (int)Flux::config('SDCreditReward') ?></td><td><input type="radio" name="secact" value="7" /></td></tr>
 					<?php endif ?>
 					<?php if($trow->team<3): ?>
 						<tr><td><?php echo Flux::message('SDRespTable4') ?>:</td><td><input type="radio" name="secact" value="4" /></td></tr>
@@ -140,11 +154,8 @@ $this->loginRequired();
 		</tr>
 		<tr>
 			<td colspan="2">
-			<?php if(Flux::config('SDEnableCreditRewards')):?>
-			<input type="hidden" name="account_id" value="<?php echo $trow->account_id ?>" />
-			<?php endif ?>
-			<input type="hidden" name="staff_reply_name" value="<?php echo $staffsess->prefered_name ?>" />
-			<input type="hidden" name="curemail" value="<?php echo $trow->curemail ?>" />
+			<input type="hidden" name="staff_reply_name" value="<?php echo htmlspecialchars($staffsess->prefered_name, ENT_QUOTES, 'UTF-8') ?>" />
+			<input type="hidden" name="curemail" value="<?php echo htmlspecialchars($trow->curemail, ENT_QUOTES, 'UTF-8') ?>" />
 			<input type="hidden" name="postreply" value="gogolol" />
 			<input type="submit" name="submit" value="Add Reply" /></td>
 		</tr>

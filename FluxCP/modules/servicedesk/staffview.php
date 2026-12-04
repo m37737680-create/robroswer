@@ -1,7 +1,11 @@
 <?php
 if (!defined('FLUX_ROOT')) exit;
 $this->loginRequired();
-$ticket_id = trim($params->get('ticketid'));
+$ticket_id = filter_var($params->get('ticketid'), FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
+if ($ticket_id === false) {
+	$this->redirect($this->url('servicedesk', 'staffindex'));
+	return;
+}
 $tbl = Flux::config('FluxTables.ServiceDeskTable');
 $tbla = Flux::config('FluxTables.ServiceDeskATable');
 $tblsettings = Flux::config('FluxTables.ServiceDeskSettingsTable');
@@ -13,6 +17,14 @@ if(!$staff){
 	$session->setMessageData('!!!Error!!! Account not in Staff Settings table! Please submit your prefered name before using the Service Desk.'); $this->redirect($this->url('servicedesk','staffsettings'));
 } else {
 	foreach($staff as $staffsess){}
+}
+
+$ticketLookup = $server->connection->getStatement("SELECT * FROM {$server->loginDatabase}.$tbl WHERE ticket_id = ?");
+$ticketLookup->execute(array($ticket_id));
+$ticketRecord = $ticketLookup->fetch();
+if (!$ticketRecord) {
+	$this->redirect($this->url('servicedesk', 'staffindex'));
+	return;
 }
 
 if(isset($_POST['postreply']) && $_POST['postreply'] == 'gogolol'){
@@ -164,9 +176,26 @@ if(isset($_POST['postreply']) && $_POST['postreply'] == 'gogolol'){
 		$this->redirect($this->url('servicedesk','staffindex'));
 
 	}elseif($_POST['secact']=='7'){
-		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET status = 'Resolved' WHERE ticket_id = ?");
+		if (!Flux::config('SDEnableCreditRewards') || in_array($ticketRecord->status, array('Resolved', 'Closed'), true)) {
+			$session->setMessageData('Credit rewards are disabled or this ticket has already been resolved.');
+			$this->redirect($this->url('servicedesk', 'staffindex'));
+			return;
+		}
+
+		$give_credits = (int)Flux::config('SDCreditReward');
+		if ($give_credits <= 0) {
+			$session->setMessageData('The configured credit reward is invalid.');
+			$this->redirect($this->url('servicedesk', 'staffindex'));
+			return;
+		}
+
+		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET status = 'Resolved', lastreply = 'Staff' WHERE ticket_id = ? AND status NOT IN ('Resolved', 'Closed')");
 		$sth->execute(array($ticket_id));
-		$give_credits = intval($_POST['award_credits']);
+		if ($sth->rowCount() !== 1) {
+			$session->setMessageData('This ticket has already been resolved.');
+			$this->redirect($this->url('servicedesk', 'staffindex'));
+			return;
+		}
 
 		if($_POST['response']=='Leave as-is to skip text response.' || $_POST['response'] == '' || $_POST['response'] == NULL || !isset($_POST['response'])){
 			$text = '0';
@@ -178,7 +207,10 @@ if(isset($_POST['postreply']) && $_POST['postreply'] == 'gogolol'){
 		$sql = "INSERT INTO {$server->loginDatabase}.$tbla (ticket_id, author, text, action, ip, isstaff)";
 		$sql .= "VALUES (?, ?, ?, ?, ?, 1)";
 		$sth = $server->connection->getStatement($sql);
-		$res = $server->loginServer->depositCredits($_POST['account_id'], $give_credits);
+		$res = $server->loginServer->depositCredits((int)$ticketRecord->account_id, $give_credits);
+		if (!$res) {
+			throw new Flux_Error('Unable to award configured Service Desk credits.');
+		}
 		$sth->execute(array($ticket_id, $_POST['staff_reply_name'], $text, $action, $_SERVER['REMOTE_ADDR']));
 				require_once 'Flux/Mailer.php';
 				$name = $session->loginAthenaGroup->serverName;
@@ -187,31 +219,24 @@ if(isset($_POST['postreply']) && $_POST['postreply'] == 'gogolol'){
 					'TicketID'		=> $ticket_id,
 					'Staff'			=> $staffsess->prefered_name
 				));
-		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET lastreply = 'Staff' WHERE ticket_id = ?");
-		$sth->execute(array($ticket_id));
 		$this->redirect($this->url('servicedesk','staffindex'));
 	}
 }
 
 $tbl = Flux::config('FluxTables.ServiceDeskTable');
 $tbla = Flux::config('FluxTables.ServiceDeskATable');
-$sql = "SELECT * FROM {$server->loginDatabase}.$tbl WHERE ticket_id = $ticket_id";
-$rep = $server->connection->getStatement($sql);
-$rep->execute();
-$ticketlist = $rep->fetchAll();
+$ticketlist = array($ticketRecord);
 if($ticketlist) {
     foreach($ticketlist as $trow) {
-		$chid=$trow->char_id;
-		$sql = "SELECT * FROM {$server->charMapDatabase}.char WHERE char_id = $chid";
+		$sql = "SELECT * FROM {$server->charMapDatabase}.char WHERE char_id = ?";
 		$ch = $server->connection->getStatement($sql);
-		$ch->execute();
+		$ch->execute(array((int)$trow->char_id));
 		$chr = $ch->fetchAll();
 		foreach($chr as $char) {
 		}
 
-		$aid=$trow->account_id;
-		$ah = $server->connection->getStatement("SELECT * FROM {$server->loginDatabase}.login WHERE account_id = $aid");
-		$ah->execute();
+		$ah = $server->connection->getStatement("SELECT * FROM {$server->loginDatabase}.login WHERE account_id = ?");
+		$ah->execute(array((int)$trow->account_id));
 		$ar = $ah->fetchAll();
 		foreach($ar as $ticketaccount) {
 		}
@@ -220,9 +245,9 @@ if($ticketlist) {
 } else {
     $this->redirect($this->url('servicedesk','index'));
 }
-$sqlr = "SELECT * FROM {$server->loginDatabase}.$tbla WHERE ticket_id = $ticket_id";
+$sqlr = "SELECT * FROM {$server->loginDatabase}.$tbla WHERE ticket_id = ?";
 $repr = $server->connection->getStatement($sqlr);
-$repr->execute();
+$repr->execute(array($ticket_id));
 $replylist = $repr->fetchAll();
 
 $tblc = Flux::config('FluxTables.ServiceDeskCatTable');

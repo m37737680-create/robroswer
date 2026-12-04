@@ -23,17 +23,48 @@ $catlist = $catsql->fetchAll();
 if(isset($_POST['account_id'])){
 	$char_id	= intval($_POST['char_id']);
 	$category	= intval($_POST['category']);
-	$subject	= htmlentities($_POST['subject']);
-	$text	= htmlentities($_POST['text']);
-	$ip	= $_POST['ip'];
-	if($_POST['sslink']==NULL || $_POST['sslink']==''){$_POST['sslink'] = '0';}else{$_POST['sslink'] = htmlentities($_POST['sslink']);}
-	if($_POST['chatlink']==NULL || $_POST['chatlink']==''){$_POST['chatlink'] = '0';}else{$_POST['chatlink'] = htmlentities($_POST['chatlink']);}
-	if($_POST['videolink']==NULL || $_POST['videolink']==''){$_POST['videolink'] = '0';}else{$_POST['videolink'] = htmlentities($_POST['videolink']);}
+	$subject = isset($_POST['subject']) && is_string($_POST['subject']) ? trim($_POST['subject']) : '';
+	$text = isset($_POST['text']) && is_string($_POST['text']) ? trim($_POST['text']) : '';
+	if ($subject === '' || $text === '') {
+		$session->setMessageData('Please enter a subject and description for your ticket.');
+		$this->redirect($this->url('servicedesk', 'create'));
+		return;
+	}
+
+	$validateHttpsUrl = static function ($value) {
+		if ($value === null || $value === '') {
+			return '0';
+		}
+		if (!is_string($value)) {
+			return false;
+		}
+
+		$value = trim($value);
+		$scheme = parse_url($value, PHP_URL_SCHEME);
+		if (!filter_var($value, FILTER_VALIDATE_URL) || strtolower((string)$scheme) !== 'https') {
+			return false;
+		}
+
+		return $value;
+	};
+
+	$sslink = $validateHttpsUrl(isset($_POST['sslink']) ? $_POST['sslink'] : null);
+	$chatlink = $validateHttpsUrl(isset($_POST['chatlink']) ? $_POST['chatlink'] : null);
+	$videolink = $validateHttpsUrl(isset($_POST['videolink']) ? $_POST['videolink'] : null);
+	if ($sslink === false || $chatlink === false || $videolink === false) {
+		$session->setMessageData('Please use valid HTTPS links only.');
+		$this->redirect($this->url('servicedesk', 'create'));
+		return;
+	}
+
+	$subject = htmlentities($subject, ENT_QUOTES, 'UTF-8');
+	$text = htmlentities($text, ENT_QUOTES, 'UTF-8');
+	$ip = $_SERVER['REMOTE_ADDR'];
 
 	$sql = "INSERT INTO {$server->loginDatabase}.$tbl (account_id, char_id, category, sslink, chatlink, videolink, subject, text, ip, curemail, lastreply)";
 	$sql .= "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)";
 	$sth = $server->connection->getStatement($sql);
-	$sth->execute(array($_POST['account_id'], $char_id, $category, $_POST['sslink'], $_POST['chatlink'], $_POST['videolink'], $subject, $text, $ip, $session->account->email)); 
+	$sth->execute(array($session->account->account_id, $char_id, $category, $sslink, $chatlink, $videolink, $subject, $text, $ip, $session->account->email));
 
 	if(Flux::config('DiscordUseWebhook')) {
 		if(Flux::config('DiscordSendOnNewTicket')) {
