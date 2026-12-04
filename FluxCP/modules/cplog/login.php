@@ -7,18 +7,12 @@ $loginLogTable = Flux::config('FluxTables.LoginLogTable');
 $sqlpartial    = "WHERE 1=1 ";
 $bind          = array();
 
-$password    = $params->get('password');
 $accountID   = (int)$params->get('account_id');
 $username    = trim($params->get('username') ?: '');
 $ipAddress   = trim($params->get('ip') ?: '');
 $loginAfter  = $params->get('login_after_date');
 $loginBefore = $params->get('login_before_date');
 $errorCode   = $params->get('error_code');
-
-if ($password && $auth->allowedToSearchCpLoginLogPw) {
-	$sqlpartial .= 'AND password = ? ';
-	$bind[]      = $session->loginAthenaGroup->loginServer->config->getUseMD5() ? md5($password) : $password;
-}
 
 if ($accountID) {
 	$sqlpartial .= 'AND account_id = ? ';
@@ -61,11 +55,11 @@ $sth->execute($bind);
 
 $paginator = $this->getPaginator($sth->fetch()->total);
 $paginator->setSortableColumns(array(
-	'account_id', 'username', 'password', 'ip',
+	'account_id', 'username', 'ip',
 	'login_date' => 'desc', 'error_code'
 ));
 
-$sql = "SELECT account_id, username, password, ip, login_date, error_code FROM {$server->loginDatabase}.$loginLogTable $sqlpartial";
+$sql = "SELECT account_id, username, ip, login_date, error_code FROM {$server->loginDatabase}.$loginLogTable $sqlpartial";
 $sql = $paginator->getSQL($sql);
 $sth = $server->connection->getStatement($sql);
 $sth->execute($bind);

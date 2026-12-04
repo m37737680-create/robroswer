@@ -10,11 +10,6 @@
 		<label for="use_login_before">&mdash;</label>
 		<input type="checkbox" name="use_login_before" id="use_login_before"<?php if ($params->get('use_login_before')) echo ' checked="checked"' ?> />
 		<?php echo $this->dateField('login_before') ?>
-		<?php if ($auth->allowedToSearchCpLoginLogPw): ?>
-		...
-		<label for="password">Password:</label>
-		<input type="text" name="password" id="password" value="<?php echo htmlspecialchars($params->get('password') ?: '') ?>" />
-		<?php endif ?>
 	</p>
 	<p>
 		<label for="account_id">Account ID:</label>
@@ -45,9 +40,6 @@
 	<tr>
 		<th><?php echo $paginator->sortableColumn('account_id', 'Account ID') ?></th>
 		<th><?php echo $paginator->sortableColumn('username', 'Username') ?></th>
-		<?php if (($showPassword=Flux::config('CpLoginLogShowPassword')) && ($seePassword=$auth->allowedToSeeCpLoginLogPass)): ?>
-		<th><?php echo $paginator->sortableColumn('password', 'Password') ?></th>
-		<?php endif ?>
 		<th><?php echo $paginator->sortableColumn('ip', 'IP Address') ?></th>
 		<th><?php echo $paginator->sortableColumn('login_date', 'Login Date') ?></th>
 		<th><?php echo $paginator->sortableColumn('error_code', 'Error Code') ?></th>
@@ -62,9 +54,6 @@
 			<?php endif ?>
 		</td>
 		<td><?php echo htmlspecialchars($login->username) ?></td>
-		<?php if ($showPassword && $seePassword): ?>
-		<td><?php echo htmlspecialchars($login->password) ?></td>
-		<?php endif ?>
 		<td>
 			<?php if ($auth->actionAllowed('account', 'index')): ?>
 				<?php echo $this->linkToAccountSearch(array('last_ip' => $login->ip), $login->ip) ?>

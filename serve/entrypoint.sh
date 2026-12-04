@@ -10,6 +10,15 @@ db_user="${MYSQL_USER:?MYSQL_USER is required}"
 db_password="${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}"
 server_host="${GAME_HOST:-serve}"
 bind_ip="${RATHENA_BIND_IP:-serve}"
+use_md5_passwords="$(printf '%s' "${FLUX_USE_MD5_PASSWORDS:-no}" | tr '[:upper:]' '[:lower:]')"
+
+case "$use_md5_passwords" in
+	yes|no) ;;
+	*)
+		echo "Unsupported FLUX_USE_MD5_PASSWORDS: $use_md5_passwords (use yes or no)" >&2
+		exit 1
+		;;
+esac
 
 case "$mode" in
 	renewal)
@@ -155,6 +164,7 @@ replace_conf conf/map_athena.conf char_ip "$server_host"
 replace_conf conf/map_athena.conf bind_ip "$bind_ip"
 replace_conf conf/map_athena.conf map_ip "$server_host"
 replace_conf conf/login_athena.conf bind_ip "$bind_ip"
+replace_conf conf/login_athena.conf use_MD5_passwords "$use_md5_passwords"
 
 # ==========================================================
 # NUOVA LOGICA: Creazione dinamica di defines_pre.hpp
@@ -197,6 +207,12 @@ until MYSQL_PWD="$db_password" mysql -h"$db_host" -u"$db_user" -e "SELECT 1" > /
 	echo "Waiting for database to be ready..."
 	sleep 2
 done
+
+if [ "$use_md5_passwords" = "yes" ]; then
+	echo "Converting plaintext login passwords to MD5 where needed..."
+	MYSQL_PWD="$db_password" mysql -h"$db_host" -u"$db_user" "$db_name" \
+		-e "UPDATE login SET user_pass = MD5(user_pass) WHERE user_pass <> '' AND (CHAR_LENGTH(user_pass) <> 32 OR user_pass NOT REGEXP '^[A-Fa-f0-9]+$');"
+fi
 
 
 ./configure --enable-packetver="$packetver" --with-pcre="$pcre_compat_dir"

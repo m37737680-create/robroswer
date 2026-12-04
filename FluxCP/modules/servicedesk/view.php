@@ -1,11 +1,20 @@
 <?php
 if (!defined('FLUX_ROOT')) exit;
 $this->loginRequired();
-$ticket_id = trim($params->get('ticketid'));
+$ticket_id = filter_var($params->get('ticketid'), FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
 $updateID = trim($params->get('update'));
 $tbl = Flux::config('FluxTables.ServiceDeskTable'); 
 $tbla = Flux::config('FluxTables.ServiceDeskATable'); 
 $tblc = Flux::config('FluxTables.ServiceDeskCatTable'); 
+
+if ($ticket_id === false) {
+	$this->redirect($this->url('servicedesk', 'index'));
+}
+$ticketLookup = $server->connection->getStatement("SELECT ticket_id FROM {$server->loginDatabase}.$tbl WHERE ticket_id = ? AND account_id = ? LIMIT 1");
+$ticketLookup->execute(array($ticket_id, $session->account->account_id));
+if (!$ticketLookup->fetch()) {
+	$this->redirect($this->url('servicedesk', 'index'));
+}
 
 if(isset($_POST['postreply']) && $_POST['postreply'] == 'gogolol'){
 	if($_POST['secact']=='2'){
@@ -20,13 +29,13 @@ if(isset($_POST['postreply']) && $_POST['postreply'] == 'gogolol'){
 		$sql .= "VALUES (?, ?, ?, 0, ?, 0)";
 		$sth = $server->connection->getStatement($sql);
 		$sth->execute(array($ticket_id, $session->account->userid, $text, $_SERVER['REMOTE_ADDR'])); 
-		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET lastreply = 'Player' WHERE ticket_id = ?");
-		$sth->execute(array($ticket_id)); 
+		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET lastreply = 'Player' WHERE ticket_id = ? AND account_id = ?");
+		$sth->execute(array($ticket_id, $session->account->account_id));
 		$this->redirect($this->url('servicedesk','index'));
 	
 	}elseif($_POST['secact']=='3'){
-		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET status = 'Resolved' WHERE ticket_id = ?");
-		$sth->execute(array($ticket_id)); 
+		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET status = 'Resolved' WHERE ticket_id = ? AND account_id = ?");
+		$sth->execute(array($ticket_id, $session->account->account_id));
 		
 		if($_POST['response']=='Leave as-is to skip text response.' || $_POST['response'] == '' || $_POST['response'] == NULL || !isset($_POST['response'])){
 			$text = '0';
@@ -38,13 +47,13 @@ if(isset($_POST['postreply']) && $_POST['postreply'] == 'gogolol'){
 		$sql .= "VALUES (?, ?, ?, ?, ?, 0)";
 		$sth = $server->connection->getStatement($sql);
 		$sth->execute(array($ticket_id, $session->account->userid, $text, $action, $_SERVER['REMOTE_ADDR'])); 
-		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET lastreply = 'Player' WHERE ticket_id = ?");
-		$sth->execute(array($ticket_id)); 
+		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET lastreply = 'Player' WHERE ticket_id = ? AND account_id = ?");
+		$sth->execute(array($ticket_id, $session->account->account_id));
 		$this->redirect($this->url('servicedesk','index'));
 		
 	}elseif($_POST['secact']=='6'){
-		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET status = 'Pending' WHERE ticket_id = ?");
-		$sth->execute(array($ticket_id)); 
+		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET status = 'Pending' WHERE ticket_id = ? AND account_id = ?");
+		$sth->execute(array($ticket_id, $session->account->account_id));
 		
 		if($_POST['response']=='Leave as-is to skip text response.' || $_POST['response'] == '' || $_POST['response'] == NULL || !isset($_POST['response'])){
 			$text = '0';
@@ -55,8 +64,8 @@ if(isset($_POST['postreply']) && $_POST['postreply'] == 'gogolol'){
 		$sql .= "VALUES (?, ?, ?, ?, ?, 0)";
 		$sth = $server->connection->getStatement($sql);
 		$sth->execute(array($ticket_id, $session->account->userid, $text, Flux::message('SDReOpenPlayer'), $_SERVER['REMOTE_ADDR'])); 
-		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET lastreply = 'Player' WHERE ticket_id = ?");
-		$sth->execute(array($ticket_id)); 
+		$sth = $server->connection->getStatement("UPDATE {$server->loginDatabase}.$tbl SET lastreply = 'Player' WHERE ticket_id = ? AND account_id = ?");
+		$sth->execute(array($ticket_id, $session->account->account_id));
 		$this->redirect($this->url('servicedesk','index'));
 	}
 }

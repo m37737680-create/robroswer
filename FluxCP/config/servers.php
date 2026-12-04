@@ -8,6 +8,10 @@ $loginAddress = getenv('FLUX_LOGIN_ADDRESS') ?: '127.0.0.1';
 $charAddress = getenv('FLUX_CHAR_ADDRESS') ?: '127.0.0.1';
 $mapAddress = getenv('FLUX_MAP_ADDRESS') ?: '127.0.0.1';
 $isRenewal = strtolower(getenv('FLUX_RENEWAL') ?: 'true') === 'true';
+$useMd5Passwords = strtolower(getenv('FLUX_USE_MD5_PASSWORDS') ?: 'no');
+if (!in_array($useMd5Passwords, array('yes', 'no'), true)) {
+	throw new RuntimeException('FLUX_USE_MD5_PASSWORDS must be set to yes or no.');
+}
 
 return array(
 	// Example server configuration. You may have more arrays like this one to
@@ -66,7 +70,7 @@ return array(
 		'LoginServer'    => array(
 			'Address'  => $loginAddress,
 			'Port'     => 6900,
-			'UseMD5'   => false,
+			'UseMD5'   => $useMd5Passwords === 'yes',
 			'NoCase'   => true, // rA account case-sensitivity; Default: Case-INsensitive (true).
 			'GroupID'  => 0,    // Default account group ID during registration.
 			//'Database' => 'ragnarok'

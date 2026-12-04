@@ -104,25 +104,14 @@ class Flux_PaymentNotifyRequest {
 	}
 	
 	/**
-     * Get user IP.
-     * Checks if CloudFlare used to get real IP.
-     *
-     * @access public
-     */
+	 * Return the network peer IP without trusting forwarding headers.
+	 *
+	 * @access public
+	 */
     protected function fetchIP()
     {
-        $alt_ip = $_SERVER['REMOTE_ADDR'];
-        if (isset($_SERVER['HTTP_X_REAL_IP'])) {
-            $alt_ip = $_SERVER['HTTP_X_REAL_IP'];
-        } elseif (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $alt_ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-        } elseif (isset($_SERVER['HTTP_CLIENT_IP'])) {
-            $alt_ip = $_SERVER['HTTP_CLIENT_IP'];
-        } elseif (isset($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-            $alt_ip = $_SERVER['HTTP_CF_CONNECTING_IP'];
-        }
-
-        return $alt_ip;
+        $remoteIP = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        return filter_var($remoteIP, FILTER_VALIDATE_IP) ? $remoteIP : 'unknown';
     }
 
 	/**
@@ -133,10 +122,11 @@ class Flux_PaymentNotifyRequest {
 	public function process()
 	{
 		$allowed_hosts = Flux::config('PayPalAllowedHosts')->toArray();
-		$received_from = gethostbyaddr($this->fetchIP());
-		$this->logPayPal('Received notification from %s (%s)', $this->fetchIP(), $received_from);
+		$clientIP = $this->fetchIP();
+		$received_from = $clientIP === 'unknown' ? $clientIP : gethostbyaddr($clientIP);
+		$this->logPayPal('Received notification from %s (%s)', $clientIP, $received_from);
 
-		if ((in_array($received_from, $allowed_hosts) && $this->verify()) || $this->verifyiprange($received_from)) {
+		if ($this->verify()) {
 			$this->logPayPal('Proceeding to validate the authenticity of the transaction...');
 
 			$accountEmails = Flux::config('PayPalReceiverEmails');
@@ -368,7 +358,7 @@ class Flux_PaymentNotifyRequest {
 	 * Translate the IPN variables into a query string for use in a POST
 	 * request.
 	 *
-	 * @return string
+	 * @return string|false
 	 * @access private
 	 */
 	private function ipnVarsToQueryString()
@@ -376,7 +366,10 @@ class Flux_PaymentNotifyRequest {
 		$ipnVars = $this->ipnVariables->toArray();
 		$qString = '';
 		foreach ($ipnVars as $key => $value) {
-			$qString .= sprintf('&%s=%s', $key, urlencode($value));
+			if (!is_scalar($value)) {
+				return false;
+			}
+			$qString .= sprintf('&%s=%s', urlencode((string)$key), urlencode((string)$value));
 		}
 		$qString = ltrim($qString, '&');
 		return $qString;
@@ -393,7 +386,13 @@ class Flux_PaymentNotifyRequest {
 	 */
 	private function verify()
 	{
-		$qString  = 'cmd=_notify-validate&'.$this->ipnVarsToQueryString();
+		$ipnQueryString = $this->ipnVarsToQueryString();
+		if ($ipnQueryString === false) {
+			$this->logPayPal('Notification contains invalid fields.');
+			return false;
+		}
+
+		$qString  = 'cmd=_notify-validate&'.$ipnQueryString;
 		$request  = "POST /cgi-bin/webscr HTTP/1.1\r\n";
 		$request .= "Content-Type: application/x-www-form-urlencoded\r\n";
 		$request .= 'Content-Length: '.strlen($qString)."\r\n";
@@ -431,7 +430,7 @@ class Flux_PaymentNotifyRequest {
 			fclose($fp);
 
 			// Check verification status of the notify request.
-			if (strpos($line, 'VERIFIED') !== false) {
+			if (trim($line) === 'VERIFIED') {
 				$this->logPayPal('Notification verified. (recv: %s)', $line);
 				$this->txnIsValid = true;
 				return true;
@@ -442,34 +441,6 @@ class Flux_PaymentNotifyRequest {
 			}
 		}
 	}
-
-	/*
-
-	*/
-	private function verifyiprange($received_from)
-	{
-		$allowed_hosts = Flux::config('PayPalAllowedHosts')->toArray();
-		$ip_long = ip2long ( $received_from );
-
-		for ($i = 0; $i < 72; $i++)
-		{
-			if(strpos($allowed_hosts[$i], '/') !== false) {
-				$ip_arr = explode ( '/' , $allowed_hosts[$i] );
-
-				$network_long = ip2long ( $ip_arr[0] );
-		 
-				$x = ip2long ( $ip_arr [1]);
-				$mask = long2ip ( $x ) == $ip_arr [ 1 ] ? $x : 0xffffffff << ( 32 - $ip_arr [ 1 ]);
-			   
-				if(( $ip_long & $mask ) == ( $network_long & $mask ))
-					return true;
-			} else {
-				if($allowed_hosts[$i] == $received_from)
-					return true;
-			}
-		}
-		return false;
-    }
 
 	/**
 	 * Save the transaction details to disk in the file name format of:

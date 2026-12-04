@@ -131,7 +131,10 @@ if (count($_POST) && !$session->installerAuth) {
 	$inputPassword  = $params->get('installer_password');
 	$actualPassword = Flux::config('InstallerPassword');
 	
-	if ($inputPassword == $actualPassword) {
+	if (!is_string($actualPassword) || $actualPassword === '') {
+		$errorMessage = 'Installer password is not configured.';
+	}
+	elseif (is_string($inputPassword) && hash_equals($actualPassword, $inputPassword)) {
 		$session->setInstallerAuthData(true);
 	}
 	else {

@@ -19,17 +19,15 @@ if (count($_POST)) {
 		$session->login($serverGroupName, $username, $password, $code);
 		$returnURL = $params->get('return_url');
 		
-		if ($session->loginAthenaGroup->loginServer->config->getUseMD5()) {
-			$password = Flux::hashPassword($password);
-		}
-		
 		$sql  = "INSERT INTO {$session->loginAthenaGroup->loginDatabase}.$loginLogTable ";
 		$sql .= "(account_id, username, password, ip, error_code, login_date) ";
 		$sql .= "VALUES (?, ?, ?, ?, ?, NOW())";
 		$sth  = $session->loginAthenaGroup->connection->getStatement($sql);
-		$sth->execute(array($session->account->account_id, $username, $password, $_SERVER['REMOTE_ADDR'], null));
+		$sth->execute(array($session->account->account_id, $username, '', $_SERVER['REMOTE_ADDR'], null));
 		
-		if ($returnURL) {
+		if (is_string($returnURL) && $returnURL !== '' && $returnURL[0] === '/' &&
+				substr($returnURL, 0, 2) !== '//' && strpos($returnURL, '\\') === false &&
+				!preg_match('/[\x00-\x1F\x7F]/', $returnURL)) {
 			$this->redirect($returnURL);
 		}
 		else {
@@ -55,16 +53,12 @@ if (count($_POST)) {
 
 			if ($row) {
 				$accountID = $row->account_id;
-				
-				if ($loginAthenaGroup->loginServer->config->getUseMD5()) {
-					$password = Flux::hashPassword($password);
-				}
 
 				$sql  = "INSERT INTO {$loginAthenaGroup->loginDatabase}.$loginLogTable ";
 				$sql .= "(account_id, username, password, ip, error_code, login_date) ";
 				$sql .= "VALUES (?, ?, ?, ?, ?, NOW())";
 				$sth  = $loginAthenaGroup->connection->getStatement($sql);
-				$sth->execute(array($accountID, $username, $password, $_SERVER['REMOTE_ADDR'], $e->getCode()));
+				$sth->execute(array($accountID, $username, '', $_SERVER['REMOTE_ADDR'], $e->getCode()));
 			}
 		}
 		
