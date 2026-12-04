@@ -1,7 +1,7 @@
 <?php if (!defined('FLUX_ROOT')) exit; ?>
 <h2>Pending Redemption</h2>
 <?php if ($items): ?>
-<p>You have <?php echo number_format($total) ?> item(s) pending redemption.</p>
+<p>You have <?php echo number_format($total) ?> item(s) pending redemption, Talk to prontera npc Donor Rewards Redeemer</p>
 <table class="vertical-table">
 	<tr>
 		<th>Item Name</th>
