@@ -251,8 +251,10 @@ evita che il trasferimento della tabella messaggi si interrompa; `text/plain`
 è escluso da gzip perché la risposta compressa risultava troncata. Il client
 carica prima `msgstringtable.txt` e poi prova anche il CSV: un 404 sul CSV è
 normale se quel file opzionale non esiste e non impedisce la lettura del TXT.
-Le regole WAF e gli URL pubblici restano invariati. Per applicare la
-configurazione:
+L'endpoint applicativo `/renewal/` è statico (Vite preview) e non richiede
+WebSocket: l'upgrade è attivo solo sulle route dedicate del proxy di gioco.
+Gli errori 404 sono esclusi dal ban Bad Behavior, perché gli asset opzionali
+possono mancare. Il WAF resta attivo. Per applicare queste modifiche:
 
 ```sh
 docker compose --env-file .env.renewal up -d --force-recreate bunkerweb
