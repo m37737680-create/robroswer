@@ -251,16 +251,17 @@ bufferizzate; il WebSocket `/renewal/wsproxy/` resta non bufferizzato.
 `msgstringtable.txt` e poi prova anche il CSV: un 404 sul CSV è normale se quel
 file opzionale non esiste e non impedisce la lettura del TXT.
 L'endpoint applicativo `/renewal/` è statico (Vite preview) e non richiede
-WebSocket: l'upgrade è attivo solo se la richiesta contiene davvero
-`Upgrade`. Non impostare `REVERSE_PROXY_WS=yes` su tutte le route: soltanto
-`/renewal/wsproxy/` e `/wsproxy/` lo richiedono. Il dominio BunkerWeb nel
+WebSocket. In BunkerWeb l'upgrade è abilitato sulle route dedicate del proxy:
+`/renewal/wsproxy/` e `/wsproxy/`. Il dominio BunkerWeb nel
 profilo Renewal deve essere quello pubblico (`roita.servegame.com`):
 `CLIENT_PUBLIC_HOST` deve usare `https://` e `FLUX_SERVER_ADDRESS` il solo
 hostname, non l'IP LAN; `FLUX_FORCE_HTTPS=1`. Imposta anche un indirizzo email
 reale per Let's Encrypt.
-Il CRS 953100 interpreta erroneamente `Failed to open` nella tabella messaggi
-come leakage PHP; la configurazione lo esclude solo per `msgstringtable.txt`,
-senza disattivare il CRS per le altre risorse.
+Il CRS 953100 può interpretare stringhe legittime degli asset del gioco come
+leakage PHP; la configurazione esclude solo questa regola per il namespace
+statico `/client/` (anche sotto `/renewal/`), senza disattivare il CRS né le
+altre sue regole per tali asset o per il resto del sito. In questo modo nuovi
+file statici non richiedono eccezioni individuali.
 Gli errori 404 sono esclusi dal ban Bad Behavior, perché gli asset opzionali
 possono mancare. Il WAF resta attivo. Per applicare queste modifiche:
 
