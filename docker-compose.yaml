@@ -285,7 +285,7 @@ services:
       REVERSE_PROXY_URL_4: "/client/"
       REVERSE_PROXY_HOST_4: "http://nginx:8080"
       REVERSE_PROXY_WS_4: "no"
-      REVERSE_PROXY_BUFFERING_4: "no"
+      REVERSE_PROXY_BUFFERING_4: "yes"
 
       # 5) Sorgenti JS roBrowser (/src/)
       REVERSE_PROXY_URL_5: "/src/"
@@ -311,6 +311,8 @@ services:
       USE_MODSECURITY: "${USE_MODSECURITY:-yes}"
       USE_MODSECURITY_CRS: "${USE_MODSECURITY_CRS:-yes}"
       USE_GZIP: "yes"
+      # Non comprimere i file text/plain: la msgstringtable.txt veniva troncata dal trasferimento gzip.
+      GZIP_TYPES: "application/atom+xml application/javascript application/json application/rss+xml application/vnd.ms-fontobject application/x-font-opentype application/x-font-truetype application/x-font-ttf application/x-javascript application/xhtml+xml application/xml font/eot font/opentype font/otf font/truetype image/svg+xml image/vnd.microsoft.icon image/x-icon image/x-win-bitmap text/css text/javascript text/xml"
       MAX_CLIENT_SIZE: "${MAX_CLIENT_SIZE:-50m}"
 
       # Mantieni il blocco predefinito delle feature browser, ma consenti a roBrowser

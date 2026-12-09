@@ -247,9 +247,12 @@ predefiniti li disabilitano e possono impedire l'audio, il fullscreen o l'uso
 del gamepad. La policy usa solo direttive supportate dai browser correnti per
 evitare gli avvisi sulle feature sconosciute. Le risposte di `/renewal/` sono
 bufferizzate; il WebSocket `/renewal/wsproxy/` resta non bufferizzato. Questo
-evita che il trasferimento della tabella messaggi si interrompa con
-`ERR_HTTP2_PROTOCOL_ERROR` e lasci `NO MSG` nell'interfaccia. Le regole WAF e
-gli URL pubblici restano invariati. Per applicare la configurazione:
+evita che il trasferimento della tabella messaggi si interrompa; `text/plain`
+è escluso da gzip perché la risposta compressa risultava troncata. Il client
+carica prima `msgstringtable.txt` e poi prova anche il CSV: un 404 sul CSV è
+normale se quel file opzionale non esiste e non impedisce la lettura del TXT.
+Le regole WAF e gli URL pubblici restano invariati. Per applicare la
+configurazione:
 
 ```sh
 docker compose --env-file .env.renewal up -d --force-recreate bunkerweb
