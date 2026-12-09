@@ -310,8 +310,13 @@ services:
       # Regole WAF (ModSecurity + OWASP CRS + Rate Limit + Bad Behavior)
       USE_MODSECURITY: "${USE_MODSECURITY:-yes}"
       USE_MODSECURITY_CRS: "${USE_MODSECURITY_CRS:-yes}"
+      # CRS 953100 scambia il testo di errore legittimo nel client per leakage PHP.
+      # Escludi la regola solo per msgstringtable.txt; il resto del CRS resta attivo.
+      CUSTOM_CONF_MODSEC_CRS_msgstringtable: |
+        SecRule REQUEST_FILENAME "@streq /renewal/client/data/msgstringtable.txt" "id:990001,phase:1,pass,t:none,nolog,ctl:ruleRemoveById=953100"
+        SecRule REQUEST_FILENAME "@streq /client/data/msgstringtable.txt" "id:990002,phase:1,pass,t:none,nolog,ctl:ruleRemoveById=953100"
       USE_GZIP: "yes"
-      # Non comprimere i file text/plain: la msgstringtable.txt veniva troncata dal trasferimento gzip.
+      # Mantieni non compressi i file text/plain del client.
       GZIP_TYPES: "application/atom+xml application/javascript application/json application/rss+xml application/vnd.ms-fontobject application/x-font-opentype application/x-font-truetype application/x-font-ttf application/x-javascript application/xhtml+xml application/xml font/eot font/opentype font/otf font/truetype image/svg+xml image/vnd.microsoft.icon image/x-icon image/x-win-bitmap text/css text/javascript text/xml"
       MAX_CLIENT_SIZE: "${MAX_CLIENT_SIZE:-50m}"
 

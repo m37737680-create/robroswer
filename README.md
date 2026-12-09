@@ -246,11 +246,10 @@ BunkerWeb mantiene la `Permissions-Policy` restrittiva predefinita, ma consente
 predefiniti li disabilitano e possono impedire l'audio, il fullscreen o l'uso
 del gamepad. La policy usa solo direttive supportate dai browser correnti per
 evitare gli avvisi sulle feature sconosciute. Le risposte di `/renewal/` sono
-bufferizzate; il WebSocket `/renewal/wsproxy/` resta non bufferizzato. Questo
-evita che il trasferimento della tabella messaggi si interrompa; `text/plain`
-è escluso da gzip perché la risposta compressa risultava troncata. Il client
-carica prima `msgstringtable.txt` e poi prova anche il CSV: un 404 sul CSV è
-normale se quel file opzionale non esiste e non impedisce la lettura del TXT.
+bufferizzate; il WebSocket `/renewal/wsproxy/` resta non bufferizzato.
+`text/plain` resta escluso da gzip. Il client carica prima
+`msgstringtable.txt` e poi prova anche il CSV: un 404 sul CSV è normale se quel
+file opzionale non esiste e non impedisce la lettura del TXT.
 L'endpoint applicativo `/renewal/` è statico (Vite preview) e non richiede
 WebSocket: l'upgrade è attivo solo se la richiesta contiene davvero
 `Upgrade`. Non impostare `REVERSE_PROXY_WS=yes` su tutte le route: soltanto
@@ -259,11 +258,14 @@ profilo Renewal deve essere quello pubblico (`roita.servegame.com`):
 `CLIENT_PUBLIC_HOST` deve usare `https://` e `FLUX_SERVER_ADDRESS` il solo
 hostname, non l'IP LAN; `FLUX_FORCE_HTTPS=1`. Imposta anche un indirizzo email
 reale per Let's Encrypt.
+Il CRS 953100 interpreta erroneamente `Failed to open` nella tabella messaggi
+come leakage PHP; la configurazione lo esclude solo per `msgstringtable.txt`,
+senza disattivare il CRS per le altre risorse.
 Gli errori 404 sono esclusi dal ban Bad Behavior, perché gli asset opzionali
 possono mancare. Il WAF resta attivo. Per applicare queste modifiche:
 
 ```sh
-docker compose --env-file .env.renewal up -d --build --force-recreate nginx bunkerweb
+docker compose --env-file .env.renewal up -d --force-recreate bunkerweb
 ```
 
 # Comandos uteis
