@@ -323,8 +323,10 @@ services:
       # audio, fullscreen e Gamepad API, che altrimenti risultano disabilitate.
       PERMISSIONS_POLICY: "accelerometer=(), autoplay=(self), bluetooth=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(self), gamepad=(self), geolocation=(), gyroscope=(), hid=(), idle-detection=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), usb=(), window-management=(), xr-spatial-tracking=()"
 
-      # Antibot disabilitato di default per non bloccare le richieste XHR/WebSocket di roBrowser
-      USE_ANTIBOT: "${USE_ANTIBOT:-no}"
+      # Challenge FluxCP and only the initial Renewal document; game assets/WebSockets stay excluded.
+      USE_ANTIBOT: "${USE_ANTIBOT:-captcha}"
+      ANTIBOT_INCLUDE_URI: "${ANTIBOT_INCLUDE_URI:-^/$ ^/challenge$ ^/renewal/?$}"
+      ANTIBOT_TIME_VALID: "${ANTIBOT_TIME_VALID:-1d}"
 
       # Rate limiting calibrato per asset multipli di roBrowser e navigazione FluxCP
 
