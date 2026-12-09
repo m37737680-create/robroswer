@@ -244,9 +244,12 @@ healthcheck prima dell'avvio del client Renewal.
 BunkerWeb mantiene la `Permissions-Policy` restrittiva predefinita, ma consente
 `autoplay`, `fullscreen` e `gamepad` sullo stesso host per roBrowser. I valori
 predefiniti li disabilitano e possono impedire l'audio, il fullscreen o l'uso
-del gamepad. Le regole del WAF e gli instradamenti `/renewal/` e
-`/renewal/wsproxy/` restano invariati. Per applicare la configurazione dopo
-una modifica:
+del gamepad. La policy usa solo direttive supportate dai browser correnti per
+evitare gli avvisi sulle feature sconosciute. Le risposte di `/renewal/` sono
+bufferizzate; il WebSocket `/renewal/wsproxy/` resta non bufferizzato. Questo
+evita che il trasferimento della tabella messaggi si interrompa con
+`ERR_HTTP2_PROTOCOL_ERROR` e lasci `NO MSG` nell'interfaccia. Le regole WAF e
+gli URL pubblici restano invariati. Per applicare la configurazione:
 
 ```sh
 docker compose --env-file .env.renewal up -d --force-recreate bunkerweb
