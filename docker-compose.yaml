@@ -236,7 +236,7 @@ services:
       SERVER_NAME: "${BUNKERWEB_SERVER_NAME:-localhost}"
       MULTISITE: "yes"
       SERVE_FILES: "no"
-      DNS_RESOLVERS: "${DNS_RESOLVERS:-9.9.9.9 1.1.1.1}"
+      DNS_RESOLVERS: "${DNS_RESOLVERS:-127.0.0.11}"
 
       # Componenti integrati All-In-One (UI accessibile solo su porta 7000 in LAN, senza vhost pubblico)
       SERVICE_UI: "yes"
@@ -250,6 +250,8 @@ services:
       AUTO_LETS_ENCRYPT: "${AUTO_LETS_ENCRYPT:-yes}"
       EMAIL_LETS_ENCRYPT: "${EMAIL_LETS_ENCRYPT:-}"
       REDIRECT_HTTP_TO_HTTPS: "${REDIRECT_HTTP_TO_HTTPS:-yes}"
+      GENERATE_SELF_SIGNED_SSL: "${GENERATE_SELF_SIGNED_SSL:-no}"
+      SELF_SIGNED_SSL_SUBJ: "${SELF_SIGNED_SSL_SUBJ:-/CN=${BUNKERWEB_SERVER_NAME:-localhost}/}"
 
       # Reverse Proxy verso i container del progetto sulla rete Docker interna
       USE_REVERSE_PROXY: "yes"
