@@ -252,12 +252,18 @@ evita che il trasferimento della tabella messaggi si interrompa; `text/plain`
 carica prima `msgstringtable.txt` e poi prova anche il CSV: un 404 sul CSV è
 normale se quel file opzionale non esiste e non impedisce la lettura del TXT.
 L'endpoint applicativo `/renewal/` è statico (Vite preview) e non richiede
-WebSocket: l'upgrade è attivo solo sulle route dedicate del proxy di gioco.
+WebSocket: l'upgrade è attivo solo se la richiesta contiene davvero
+`Upgrade`. Non impostare `REVERSE_PROXY_WS=yes` su tutte le route: soltanto
+`/renewal/wsproxy/` e `/wsproxy/` lo richiedono. Il dominio BunkerWeb nel
+profilo Renewal deve essere quello pubblico (`roita.servegame.com`):
+`CLIENT_PUBLIC_HOST` deve usare `https://` e `FLUX_SERVER_ADDRESS` il solo
+hostname, non l'IP LAN; `FLUX_FORCE_HTTPS=1`. Imposta anche un indirizzo email
+reale per Let's Encrypt.
 Gli errori 404 sono esclusi dal ban Bad Behavior, perché gli asset opzionali
 possono mancare. Il WAF resta attivo. Per applicare queste modifiche:
 
 ```sh
-docker compose --env-file .env.renewal up -d --force-recreate bunkerweb
+docker compose --env-file .env.renewal up -d --build --force-recreate nginx bunkerweb
 ```
 
 # Comandos uteis
