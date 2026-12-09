@@ -239,6 +239,19 @@ Il WebSocket proxy del gioco accetta connessioni soltanto ai tre servizi
 rAthena configurati (login, character e map) e viene verificato tramite
 healthcheck prima dell'avvio del client Renewal.
 
+## BunkerWeb e roBrowser
+
+BunkerWeb mantiene la `Permissions-Policy` restrittiva predefinita, ma consente
+`autoplay`, `fullscreen` e `gamepad` sullo stesso host per roBrowser. I valori
+predefiniti li disabilitano e possono impedire l'audio, il fullscreen o l'uso
+del gamepad. Le regole del WAF e gli instradamenti `/renewal/` e
+`/renewal/wsproxy/` restano invariati. Per applicare la configurazione dopo
+una modifica:
+
+```sh
+docker compose --env-file .env.renewal up -d --force-recreate bunkerweb
+```
+
 # Comandos uteis
  - docker exec -i -t serve-ragnarok /bin/bash
  - ./entrypoint.sh 
