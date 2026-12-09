@@ -128,7 +128,7 @@ services:
     container_name: ro-browser-nginx
     restart: always
     ports:
-      - "${WEB_PORT}:8080"
+      - "${WEB_BIND_ADDRESS:-127.0.0.1}:${WEB_PORT}:8080"
     environment:
       GAME_HOST: serve
       WEB_PORT: ${WEB_PORT}
@@ -148,7 +148,7 @@ services:
     container_name: ro-fluxcp
     restart: always
     ports:
-      - "${FLUXCP_PORT}:8080"
+      - "${FLUXCP_BIND_ADDRESS:-127.0.0.1}:${FLUXCP_PORT}:8080"
     environment:
       FLUX_DB_HOST: db
       FLUX_DB_PORT: ${DB_PORT}
@@ -217,6 +217,122 @@ services:
         condition: service_healthy
     networks:
       - ragnarok-app-network
+
+  bunkerweb:
+    image: bunkerity/bunkerweb-all-in-one:1.6.19
+    container_name: ro-bunkerweb-waf
+    restart: unless-stopped
+    ports:
+      - "${BUNKERWEB_HTTP_PORT:-80}:8080/tcp"
+      - "${BUNKERWEB_HTTPS_PORT:-443}:8443/tcp"
+      - "${BUNKERWEB_HTTPS_PORT:-443}:8443/udp"
+      - "${BUNKERWEB_UI_BIND_ADDRESS:-127.0.0.1}:${BUNKERWEB_UI_PORT:-7000}:7000/tcp"
+    volumes:
+      - bw-storage:/data
+    environment:
+      TZ: "${TZ:-Europe/Rome}"
+
+      # Dominio No-IP (es. mioserver.ddns.net)
+      SERVER_NAME: "${BUNKERWEB_SERVER_NAME:-localhost}"
+      MULTISITE: "no"
+      SERVE_FILES: "no"
+      DNS_RESOLVERS: "${DNS_RESOLVERS:-9.9.9.9 1.1.1.1}"
+
+      # Componenti integrati All-In-One (leggero per Raspberry Pi)
+      SERVICE_UI: "yes"
+      SERVICE_SCHEDULER: "yes"
+      USE_REDIS: "yes"
+
+      # Certificato HTTPS automatico Let's Encrypt gestito da BunkerWeb
+      AUTO_LETS_ENCRYPT: "${AUTO_LETS_ENCRYPT:-yes}"
+      EMAIL_LETS_ENCRYPT: "${EMAIL_LETS_ENCRYPT:-}"
+      REDIRECT_HTTP_TO_HTTPS: "${REDIRECT_HTTP_TO_HTTPS:-yes}"
+
+      # Reverse Proxy verso i container del progetto sulla rete Docker interna
+      USE_REVERSE_PROXY: "yes"
+      REVERSE_PROXY_INTERCEPT_ERRORS: "no"
+
+      # 1) WebSocket proxy di roBrowser (/renewal/wsproxy/)
+      REVERSE_PROXY_URL_1: "/renewal/wsproxy/"
+      REVERSE_PROXY_HOST_1: "http://nginx:8080"
+      REVERSE_PROXY_WS_1: "yes"
+      REVERSE_PROXY_READ_TIMEOUT_1: "3600s"
+      REVERSE_PROXY_SEND_TIMEOUT_1: "3600s"
+      REVERSE_PROXY_BUFFERING_1: "no"
+
+      # 2) App roBrowser (/renewal e /renewal/)
+      REVERSE_PROXY_URL_2: "/renewal"
+      REVERSE_PROXY_HOST_2: "http://nginx:8080"
+      REVERSE_PROXY_WS_2: "yes"
+      REVERSE_PROXY_READ_TIMEOUT_2: "3600s"
+      REVERSE_PROXY_SEND_TIMEOUT_2: "3600s"
+      REVERSE_PROXY_BUFFERING_2: "no"
+
+      # 3) WebSocket proxy fallback (/wsproxy/)
+      REVERSE_PROXY_URL_3: "/wsproxy/"
+      REVERSE_PROXY_HOST_3: "http://nginx:8080"
+      REVERSE_PROXY_WS_3: "yes"
+      REVERSE_PROXY_READ_TIMEOUT_3: "3600s"
+      REVERSE_PROXY_SEND_TIMEOUT_3: "3600s"
+      REVERSE_PROXY_BUFFERING_3: "no"
+
+      # 4) Client GRF / asset (/client/)
+      REVERSE_PROXY_URL_4: "/client/"
+      REVERSE_PROXY_HOST_4: "http://nginx:8080"
+      REVERSE_PROXY_WS_4: "no"
+      REVERSE_PROXY_BUFFERING_4: "no"
+
+      # 5) Sorgenti JS roBrowser (/src/)
+      REVERSE_PROXY_URL_5: "/src/"
+      REVERSE_PROXY_HOST_5: "http://nginx:8080"
+      REVERSE_PROXY_WS_5: "no"
+
+      # 6) Dipendenze roBrowser (/node_modules/)
+      REVERSE_PROXY_URL_6: "/node_modules/"
+      REVERSE_PROXY_HOST_6: "http://nginx:8080"
+      REVERSE_PROXY_WS_6: "no"
+
+      # 7) Endpoint Vite (/@vite/)
+      REVERSE_PROXY_URL_7: "/@vite/"
+      REVERSE_PROXY_HOST_7: "http://nginx:8080"
+      REVERSE_PROXY_WS_7: "yes"
+
+      # 8) FluxCP (sito principale su /)
+      REVERSE_PROXY_URL_8: "/"
+      REVERSE_PROXY_HOST_8: "http://fluxcp:8080"
+      REVERSE_PROXY_WS_8: "no"
+
+      # Regole WAF (ModSecurity + OWASP CRS + Rate Limit + Bad Behavior)
+      USE_MODSECURITY: "${USE_MODSECURITY:-yes}"
+      USE_MODSECURITY_CRS: "${USE_MODSECURITY_CRS:-yes}"
+      USE_GZIP: "yes"
+      MAX_CLIENT_SIZE: "${MAX_CLIENT_SIZE:-50m}"
+
+      # Antibot disabilitato di default per non bloccare le richieste XHR/WebSocket di roBrowser
+      USE_ANTIBOT: "${USE_ANTIBOT:-no}"
+
+      # Rate limiting calibrato per asset multipli di roBrowser e navigazione FluxCP
+      USE_LIMIT_REQ: "${USE_LIMIT_REQ:-yes}"
+      LIMIT_REQ_URL_1: "^/(renewal|client|src|node_modules|@vite)/"
+      LIMIT_REQ_RATE_1: "${LIMIT_REQ_RATE_ROBROWSER:-60r/s}"
+      LIMIT_REQ_URL_2: "/"
+      LIMIT_REQ_RATE_2: "${LIMIT_REQ_RATE_SITE:-15r/s}"
+
+      # Bad Behavior: escludi 404 per evitare ban automatici su file opzionali mancanti di roBrowser
+      USE_BAD_BEHAVIOR: "${USE_BAD_BEHAVIOR:-yes}"
+      BAD_BEHAVIOR_STATUS_CODES: "${BAD_BEHAVIOR_STATUS_CODES:-400 401 403 405 429 444}"
+      BAD_BEHAVIOR_THRESHOLD: "${BAD_BEHAVIOR_THRESHOLD:-20}"
+      BAD_BEHAVIOR_COUNT_TIME: "${BAD_BEHAVIOR_COUNT_TIME:-60}"
+      BAD_BEHAVIOR_BAN_TIME: "${BAD_BEHAVIOR_BAN_TIME:-3600}"
+
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+    depends_on:
+      nginx:
+        condition: service_started
+      fluxcp:
+        condition: service_started
+    networks:
+      - ragnarok-app-network
                         
 networks:
   ragnarok-app-network:
@@ -225,3 +341,4 @@ networks:
 volumes:
   rathena-build:
   fluxcp-schema-versions:
+  bw-storage:
