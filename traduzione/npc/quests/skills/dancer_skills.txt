@@ -99,18 +99,20 @@ comodo,204,172,5	script	Canell#qsk_dan01	724,{
 			next;
 			mes "[Canell]";
 			mes "Devi portare";
-			mes "io ^FF00001 Specchio Cristallo^000000!";
+			mes "io ^FF00001 Crystal_Mirror^000000!";
 			mes "Questo strumento è imperativo";
 			mes "alla lezione, quindi prendilo";
-			mes "e portamelo velocemente!";
+			mes "e portami 1 Crystal_Mirror.";
 			set DANCER_SK,1;
+			if (checkquest(97123) == -1)
+				setquest 97123;
 			close;
 		}
 		else if (DANCER_SK == 1) {
 			if (countitem(747) > 0) {
 				mes "[Canell]";
 				mes "Finalmente, sei arrivato";
-				mes "con lo specchio. Ora,";
+				mes "con il Crystal_Mirror. Ora,";
 				mes "guardare profondamente e esaminare attentamente";
 				mes "il tuo riflesso. Guarda su";
 				mes "ogni difetto e vizio, ogni";
@@ -318,6 +320,7 @@ comodo,204,172,5	script	Canell#qsk_dan01	724,{
 				set DANCER_SK,9;
 				specialeffect2 EF_ABSORBSPIRITS;
 				skill "DC_WINKCHARM",1,SKILL_PERM;
+				completequest 97123;
 				close;
 			}
 		}
@@ -361,6 +364,7 @@ comodo,204,172,5	script	Canell#qsk_dan01	724,{
 			mes "Abile occhiolino affascinante.^000000";
 			specialeffect2 EF_ABSORBSPIRITS;
 			skill "DC_WINKCHARM",1,SKILL_PERM;
+			completequest 97123;
 			close;
 		}
 	}
@@ -475,11 +479,10 @@ prontera,183,333,1	script	Aelle#qsk_dan02	79,{
 			next;
 			mes "[Aelle]";
 			mes "Allora, ho voglia di mangiare";
-			mes "^FF00001 Mela^000000, ^FF00003 Banane^000000 e";
-			mes "^FF00005 Biscotti ben cotti^000000. Ah,";
-			mes "assicurati di portare ^FF0000Cina^000000";
-			mes "servirli su, e non";
-			mes "dimentica l'^FF0000Alcohol^000000, ok?";
+			mes "^FF00001 Apple^000000, ^FF00003 Banana^000000 e";
+			mes "^FF00005 Well_Baked_Cookie^000000. Ah,";
+			mes "assicurati di portare 1 ^FF0000White_Platter^000000";
+			mes "e non dimenticare 1 ^FF0000Alchol^000000.";
 			next;
 			mes "[Aelle]";
 			mes "Un'ultima cosa...!";
@@ -583,11 +586,10 @@ prontera,183,333,1	script	Aelle#qsk_dan02	79,{
 				next;
 				mes "[Aelle]";
 				mes "Allora, ho voglia di mangiare";
-				mes "^FF00001 Mela^000000, ^FF00003 Banane^000000 e";
-				mes "^FF00005 Biscotti ben cotti^000000. Ah,";
-				mes "assicurati di portare ^FF0000Cina^000000";
-				mes "servirli su, e non";
-				mes "dimentica l'^FF0000Alcohol^000000, ok?";
+				mes "^FF00001 Apple^000000, ^FF00003 Banana^000000 e";
+				mes "^FF00005 Well_Baked_Cookie^000000. Ah,";
+				mes "assicurati di portare 1 ^FF0000White_Platter^000000";
+				mes "e non dimenticare 1 ^FF0000Alchol^000000.";
 				close;
 			}
 		}

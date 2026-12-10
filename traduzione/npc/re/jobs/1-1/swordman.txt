@@ -36,6 +36,7 @@ izlude_in,74,172,4	script	Swordman#swd	119,{
 			next;
 			skill "NV_TRICKDEAD",0,SKILL_PERM;
 			jobchange Job_Swordman_High;
+			callfunc "F_StartHighSecondJobQuest", Job_Swordman;
 			skill "SM_MOVINGRECOVERY",1,SKILL_PERM;
 			skill "SM_FATALBLOW",1,SKILL_PERM;
 			skill "SM_AUTOBERSERK",1,SKILL_PERM;
@@ -144,6 +145,8 @@ izlude_in,74,172,4	script	Swordman#swd	119,{
 				next;
 				mes "[Spadaccino del Gilda]";
 				mes "Congratulazioni ancora per essere un Spadaccino e spero che tu partecipi a molte attività per la rinascita della nostra gilda.";
+				if (isbegin_quest(97017) == 1)
+					completequest 97017;
 				callfunc "Job_Change",Job_Swordman;
 				getitem 13415,1; // N_Falchion
 				close;
@@ -152,4 +155,8 @@ izlude_in,74,172,4	script	Swordman#swd	119,{
 		case 4: // Case 4 (Vecchio case 3 - Nulla)
 			close;
 	}
+
+OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "Class == Job_Novice && isbegin_quest(97017) == 1" );
+	end;
 }

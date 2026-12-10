@@ -68,7 +68,7 @@ pay_arche,109,169,3	script	Arpesto	712,{
 				mes "degno, allora probabilmente sei";
 				mes "sono. In tal caso, vorrei";
 				mes "offrire di insegnarti il mio segreto";
-				mes "abilità, ''Freccia Fantasma.''";
+				mes "abilità, ''Phantasmic Arrow.''";
 				next;
 				mes "[Reidin Corse]";
 				mes "Aspetta, aspetta. Questo tizio";
@@ -90,6 +90,8 @@ pay_arche,109,169,3	script	Arpesto	712,{
 			}
 		}
 		else if (qskill_hunter == 1) {
+			if (checkquest(97105) == -1)
+				setquest 97105;
 			if (countitem(724) > 4 && countitem(7115) > 4 && countitem(537) > 29) {
 				mes "[Arpesto]";
 				mes "Mh? Sei tornato/a?";
@@ -112,11 +114,11 @@ pay_arche,109,169,3	script	Arpesto	712,{
 				mes "È solo che c'è così";
 				mes "molti di loro, che... ";
 				mes "Comunque, lascia che ti insegni";
-				mes "la abilità 'Freccia d'Emergenza'";
+				mes "la skill 'Phantasmic Arrow'";
 				next;
 				mes "[Reidin Corse]";
 				mes "Ehi, aspetta un attimo!";
-				mes "''Freccia di emergenza?!''";
+				mes "''Phantasmic Arrow?!''";
 				mes "È il vecchio nome che tu";
 				mes "dà quel talento, giusto?";
 				mes "Non l'hai cambiato?";
@@ -132,7 +134,7 @@ pay_arche,109,169,3	script	Arpesto	712,{
 				mes "Abbiamo concordato che nome";
 				mes "era troppo stucchevole. Cosa";
 				mes "l'abbiamo chiamato ora? Ehm...";
-				mes "Freccia Fantasmatica?";
+				mes "Phantasmic Arrow?";
 				emotion ET_THINK;
 				next;
 				mes "[Arpesto]";
@@ -156,7 +158,7 @@ pay_arche,109,169,3	script	Arpesto	712,{
 				mes "a volte, Reidin. Ora,";
 				mes "torniamo al punto.";
 				mes "Ti insegnerò il mio fantastico";
-				mes "abilità, Freccia Fantasmatica. Ora...";
+				mes "abilità, Phantasmic Arrow. Ora...";
 				mes "Prepara mente e corpo!";
 				next;
 				mes "[Arpesto]";
@@ -213,15 +215,16 @@ pay_arche,109,169,3	script	Arpesto	712,{
 				delitem 537,30; //Pet_Food
 				set qskill_hunter,100;
 				skill "HT_PHANTASMIC",1,SKILL_PERM;
+				completequest 97105;
 				close;
 			} else {
 				mes "[Arpesto]";
 				mes "Sbrigati e porta";
-				mes "^3131FF5 Rubini Maledetti^000000,";
-				mes "^3131FF30 Cibi per animali^000000 e";
-				mes "^3131FF5 Piume di Harpia^000000.";
+				mes "^3131FF5 Cardinal_Jewel_^000000,";
+				mes "^3131FF30 Pet_Food^000000 e";
+				mes "^3131FF5 Harpy's_Feather^000000.";
 				mes "Allora, posso insegnarti";
-				mes "la abilità Freccia di Emergenza.";
+				mes "la skill Phantasmic Arrow.";
 				close;
 			}
 		}
@@ -318,9 +321,9 @@ pay_arche,109,169,3	script	Arpesto	712,{
 					next;
 					mes "[Arpesto]";
 					mes "Per favore portami";
-					mes "^3131FF5 Rubini Maledetti^000000,";
-					mes "^3131FF30 Cibi per animali^000000 e";
-					mes "^3131FF5 Piume di Harpia^000000.";
+					mes "^3131FF5 Cardinal_Jewel_^000000,";
+					mes "^3131FF30 Pet_Food^000000 e";
+					mes "^3131FF5 Harpy's_Feather^000000.";
 					mes "Allora posso insegnare";
 					mes "hai questa abilità.";
 					next;

@@ -61,6 +61,8 @@ prt_monk,270,198,3	script	Apprentice Monk#qsk_mo	753,{
 			set MONK_SK,7;
 			skill "MO_KITRANSLATION",1,SKILL_PERM;
 			skill "MO_BALKYOUNG",1,SKILL_PERM;
+			if (checkquest(97126) == 1)
+				completequest 97126;
 			next;
 			mes "[Monaco]";
 			mes "È fatto. Per favore";
@@ -247,12 +249,13 @@ monk_test,316,69,5	script	Monk#qsk_mo	823,{
 			mes "[Monaco]";
 			mes "Comunque, continua a esercitarti";
 			mes "questi principi e tu";
-			mes "maestro Palmo Spacciccia.";
+			mes "maestro di Excruciating Palm.";
 			mes "Dovresti sicuramente essere in grado di";
 			mes "farlo dato che hai imparato";
 			mes "Dotazione spirituale.";
 			set MONK_SK,6;
 			skill "MO_BALKYOUNG",1,SKILL_PERM;
+			completequest 97126;
 			next;
 			mes "[Monaco]";
 			mes "Beh, abbiamo completato";
@@ -358,6 +361,8 @@ monk_test,316,69,5	script	Monk#qsk_mo	823,{
 			mes "Abilità di Dono Spirituale.";
 			mes "Ti auguro buona fortuna con quello...";
 			set MONK_SK,4;
+			if (checkquest(97126) == -1)
+				setquest 97126;
 			close;
 		}
 		if (MONK_SK == 1) {
@@ -397,7 +402,7 @@ monk_test,316,69,5	script	Monk#qsk_mo	823,{
 			mes "Così è con alcune abilità.";
 			mes "Ho sviluppato una capacità";
 			mes "quella è la pura manifestazione";
-			mes "di potere, Palmo Straziante!";
+			mes "di potere, Excruciating Palm!";
 			mes "Tuttavia, è inutile senza";
 			mes "il suo complemento per bilanciarlo.";
 			next;

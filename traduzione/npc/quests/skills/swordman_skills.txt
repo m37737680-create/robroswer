@@ -19,6 +19,8 @@
 
 -	script	::KnightDeThomas	98,4,4,{
 	if ((BaseClass == Job_Swordman) && (JobLevel >= 35 || (BaseJob == Job_Knight || BaseJob == Job_Crusader))) {
+		if (getskilllv("SM_MOVINGRECOVERY") == 0 && checkquest(97108) == -1)
+			setquest 97108;
 		if (getskilllv("SM_MOVINGRECOVERY") == 1) {
 			mes "[De Thomas]";
 			mes "Oh, sei tu?";
@@ -39,11 +41,12 @@
 				next;
 				mes "[De Thomas]";
 				mes "Ok! Ora ti insegnerò...";
-				mes "La abilità 'Il Corpo che si Muove'!";
+				mes "La skill 'Moving HP Recovery'!";
 				next;
 				delitem 713,200; //Empty_Bottle
 				delitem 1058,1; //Wing_Of_Moth
 				skill "SM_MOVINGRECOVERY",1,SKILL_PERM;
+				completequest 97108;
 				mes "[De Thomas]";
 				mes "Eccolo/a!";
 				mes "Provalo tu stesso.";
@@ -108,7 +111,7 @@ OnTouch:
 			mes "Per questi spadaccini e cavalieri, c'è un meraviglioso mestiere.";
 		else
 			mes "Per queste spadacche e cavalieri, c'è un meraviglioso talento giovane signorina.";
-		mes "Vi presento - Recupero HP Mentre Ci Si Muove!";
+		mes "Vi presento - Moving HP Recovery!";
 		mes "Il movimento del corpo è un'abilità splendida";
 		mes "che ti permette di recuperare forza(PS)";
 		mes "mentre ti muovi!";
@@ -172,6 +175,8 @@ prt_in,75,88,5	script	Leon Von Frich	85,3,3,{
 			close;
 		}
 		else if ((countitem(1752) > 9) && (countitem(1751) > 9) && (countitem(532) > 0) && (countitem(962) > 29) && (countitem(526) > 4)) {
+			if (checkquest(97109) == -1)
+				setquest 97109;
 			mes "[Leon]";
 			mes "Oh! Sei più che pronto";
 			mes "imparare Fatal Blow!";
@@ -188,6 +193,7 @@ prt_in,75,88,5	script	Leon Von Frich	85,3,3,{
 				delitem 962,30; //Tentacle
 				delitem 526,5; //Royal_Jelly
 				skill "SM_FATALBLOW",1,SKILL_PERM;
+				completequest 97109;
 				mes "[Leon]";
 				mes "Successo!";
 				mes "Usa la tua nuova abilità al massimo del suo potenziale.";
@@ -214,6 +220,8 @@ prt_in,75,88,5	script	Leon Von Frich	85,3,3,{
 		}
 		mes "[Leon]";
 		mes "Oh! Un giovane e forte spadaccino!";
+		if (checkquest(97109) == -1)
+			setquest 97109;
 		next;
 		mes "[Leon]";
 		mes "Wow, vedendo il tuo braccio, devi divertirti a usare bash?";
@@ -323,6 +331,8 @@ OnTouch_:
 
 prt_in,94,57,3	script	Juan	85,4,4,{
 	if (BaseClass == Job_Swordman) {
+		if ((JobLevel >= 30 || BaseJob == Job_Knight || BaseJob == Job_Crusader) && getskilllv("SM_AUTOBERSERK") == 0 && checkquest(97110) == -1)
+			setquest 97110;
 		if (getskilllv("SM_AUTOBERSERK") == 1) {
 			mes "[Juan]";
 			mes "Mmm? Da tanto che non ci vediamo!";
@@ -350,7 +360,7 @@ prt_in,94,57,3	script	Juan	85,4,4,{
 			mes "[Juan]";
 			mes "Oh. Giovane spadaccino!";
 			mes "Sei pronto ad imparare il";
-			mes "nuova abilità, Auto Berserker?!";
+			mes "nuova abilità, Auto Berserk?!";
 			next;
 			switch (select("Hoho, vorrei impararlo ora.:Cos'è questo?")) {
 			case 1:
@@ -362,6 +372,7 @@ prt_in,94,57,3	script	Juan	85,4,4,{
 				delitem 957,10; //Decayed_Nail
 				delitem 518,10; //Honey
 				skill "SM_AUTOBERSERK",1,SKILL_PERM;
+				completequest 97110;
 				mes "[Juan]";
 				mes "Sei appena diventato un spadaccino";
 				mes "che può usare Auto Berserk.";
@@ -446,7 +457,7 @@ prt_in,94,57,3	script	Juan	85,4,4,{
 		switch (select("Ehi! Di cosa stai parlando?:Haha, non può esistere un tale cosa.:Keuuuuuuuh!")) {
 		case 1:
 			mes "[Juan]";
-			mes "La abilità si chiama Berserker.";
+			mes "La skill si chiama Auto Berserk.";
 			mes "È ritenuto il fiore di un campo di battaglia.";
 			mes "Quando la tua salute è rossa,";
 			mes "il tuo potenziale nascosto è provocare te stesso";

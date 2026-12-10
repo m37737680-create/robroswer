@@ -355,7 +355,7 @@ int_land,58,69,5	script	Sailor#intro_npc04	4W_SAILOR,{
 		delitem 6008,2;
 		getexp 100,100;
 		getitem 611,5;
-		completequest 21008;
+		changequest 21008,21002;
 		next;
 		mes "[Marinaro]";
 		mes "Oh, e prendi questi ^4d4dffLenti d'ingrandimento^000000.";
@@ -449,6 +449,8 @@ izlude,198,213,3	script	Captain Carocc#iz	4_M_REINDEER,5,5,{
 						mes "[Carocc]";
 						mes "Il suo nome è ^4d4dffHun^000000";
 						mes "Segnerò il suo posto sulla mappa così vai a vederlo.";
+						if (isbegin_quest(21002) == 1)
+							completequest 21002;
 						setquest 7472;
 						viewpoint 1,122,207,0,0x4d4dff;
 						next;
@@ -787,6 +789,7 @@ izlude,198,213,3	script	Captain Carocc#iz	4_M_REINDEER,5,5,{
 
 OnInit:
 	questinfo( QTYPE_QUEST, QMARK_YELLOW, "Class == Job_Novice && BaseLevel <= 14 && !isbegin_quest(7472) && !isbegin_quest(7473)" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "Class == Job_Novice && isbegin_quest(21002) == 1" );
 	end;
 
 OnTouch:
@@ -916,6 +919,8 @@ izlude,122,207,3	script	Hun#0	4_M_KHKYEL,3,3,{
 						mes "Voglio darti altro ma quello era l'ultimo di esso";
 						mes "Comunque ecco alcuni pozioni. Ti saranno utili quando inizierai a combattere.";
 						completequest 7473;
+						if (checkquest(97001) == -1)
+							setquest 97001;
 						getitem 569,30;// Novice_Potion
 						getexp 200,0;
 						next;
@@ -935,6 +940,8 @@ izlude,122,207,3	script	Hun#0	4_M_KHKYEL,3,3,{
 						mes "Voglio darti altro ma quello era l'ultimo di esso";
 						mes "Comunque ecco alcuni pozioni. Ti saranno utili quando inizierai a combattere.";
 						completequest 7473;
+						if (checkquest(97001) == -1)
+							setquest 97001;
 						getitem 569,30;// Novice_Potion
 						getexp 200,0;
 						next;
@@ -2147,6 +2154,8 @@ iz_ac01,59,43,3	script	Therapist#ac	4_M_6THPRIN1,{
 			mes "[Terapeuta]";
 			mes "Premi ^4d4dffALT + S^000000 per aprire la tua finestra Abilità e vedere le tue abilità.";
 			skill "NV_FIRSTAID", 1, 0;
+			if (isbegin_quest(97003) == 1)
+				completequest 97003;
 			skill_nov = 3;
 			getexp 1000,40;
 			next;
@@ -2198,6 +2207,8 @@ iz_ac01,59,43,3	script	Therapist#ac	4_M_6THPRIN1,{
 			mes "L'ho piantato segretamente per oggi.";
 			mes "Vai e prendi ^4d4dff1 Erba Rossa^000000.";
 			setquest 7478;
+			if (isbegin_quest(97003) == 1)
+				completequest 97003;
 			close;
 		} else if (isbegin_quest(7478) == 1) {
 			if (countitem(507) > 0) {
@@ -2279,7 +2290,8 @@ iz_ac01,59,43,3	script	Therapist#ac	4_M_6THPRIN1,{
 	}
 
 OnInit:
-	questinfo( QTYPE_QUEST, QMARK_NONE, "!isbegin_quest(7478) && isbegin_quest(4269) == 2" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(97003) == 1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "!isbegin_quest(7478) && isbegin_quest(4269) == 2" );
 	end;
 }
 
@@ -2439,6 +2451,8 @@ izlude,140,260,3	script	Instructor Argos#iz	4_M_LIEMAN,{
 		mes "ronzio... ronzio...";
 		close;
 	}
+	if (isbegin_quest(97004) == 1)
+		completequest 97004;
 	if (isbegin_quest(15001) == 2) {
 		mes "[Istruttore Argos]";
 		mes "ronzio... ronzio...";
@@ -2591,6 +2605,7 @@ izlude,140,260,3	script	Instructor Argos#iz	4_M_LIEMAN,{
 	}
 
 OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(97004) == 1" );
 	questinfo( QTYPE_QUEST, QMARK_NONE, "Class == Job_Novice && !isbegin_quest(15001)" );
 	end;
 }
@@ -2651,6 +2666,14 @@ iz_ac01,100,39,5	script	Academy Receptionist#1	4_F_01,{
 				mes "Attenzione con questo perché non verrà fornito di nuovo.";
 				setquest 4269;
 				completequest 4269;
+				if (isbegin_quest(97001) == 1)
+					completequest 97001;
+				setquest 97002;
+				setquest 97003;
+				setquest 97004;
+				setquest 97005;
+				setquest 97006;
+				setquest 97007;
 				getitem 2352,1;// Novice_Plate
 				getitem 2510,1;// Novice_Hood
 				getitem 2414,1;// Novice_Boots
@@ -2802,6 +2825,7 @@ iz_ac01,100,39,5	script	Academy Receptionist#1	4_F_01,{
 	}
 
 OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(97001) == 1" );
 	questinfo( QTYPE_QUEST, QMARK_NONE, "Class == Job_Novice && !isbegin_quest(4269)" );
 	end;
 }
@@ -3888,6 +3912,8 @@ iz_ac01,147,50,3	script	Dacquoise#ac	4_COOK,{
 		mes "Mettili giù e torna indietro.";
 		close;
 	}
+	if (isbegin_quest(97007) == 1)
+		completequest 97007;
 	if (Class == Job_Novice || (isbegin_quest(14154) == 1 || isbegin_quest(14155) == 1 || isbegin_quest(14156) == 1 || isbegin_quest(14157) == 1)) {
 		if (!new_cook) {
 			mes "[Dacquoise]";
@@ -4398,6 +4424,7 @@ iz_ac01,147,50,3	script	Dacquoise#ac	4_COOK,{
 	}
 
 OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(97007) == 1" );
 	questinfo( QTYPE_QUEST, QMARK_YELLOW, "Class == Job_Novice && (!isbegin_quest(14154) || !isbegin_quest(14155) || !isbegin_quest(14156) || !isbegin_quest(14157))" );
 	end;
 }
@@ -4517,9 +4544,11 @@ iz_ac01,59,83,3	script	Battle Instructor#08	4_M_NOV_HUNT,{
 		mes "Svuota l'inventario e riprova.";
 		close;
 	}
+	if (isbegin_quest(97005) == 1)
+		completequest 97005;
 	if (Class == Job_Novice) {
 		if (isbegin_quest(4269) == 2) {
-			if (JobLevel == 10) {
+			if (JobLevel >= 10) {
 				mes "[Istruttore di Battaglia Subino]";
 				mes "Non dovresti essere così, sei abbastanza alto per cambiare lavoro.";
 				mes "Non ti fermerò nemmeno se resti immobile...";
@@ -4737,6 +4766,8 @@ L_Quest:
 	}
 
 OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(97005) == 1" );
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "Class == Job_Novice && JobLevel >= 10 && isbegin_quest(97002) == 1" );
 	questinfo( QTYPE_QUEST, QMARK_NONE,
 		"Class == Job_Novice && isbegin_quest(4269) == 2 && (!isbegin_quest(11339) || !isbegin_quest(11340) || !isbegin_quest(11341) || !isbegin_quest(11342) || !isbegin_quest(11344))" );
 	end;
@@ -4751,6 +4782,8 @@ iz_ac01_d,59,83,3	duplicate(Battle Instructor#08)	Battle Instructor#08d	4_M_NOV_
 // - Teaches the player about Pets.
 // -----------------------------------------------------------------------------
 iz_ac01,45,80,5	script	Adept Adventurer#ac	4_M_JOB_BLACKSMITH,{
+	if (isbegin_quest(97006) == 1)
+		completequest 97006;
 	if (isbegin_quest(2298) > 1) {
 		mes "Avventuriero Adepto";
 		mes "Qualche domanda su come trasformare un mostro in animale domestico?";
@@ -4898,6 +4931,7 @@ iz_ac01,45,80,5	script	Adept Adventurer#ac	4_M_JOB_BLACKSMITH,{
 	}
 
 OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(97006) == 1" );
 	questinfo( QTYPE_QUEST, QMARK_NONE, "!isbegin_quest(2298)" );
 	end;
 }
@@ -7477,6 +7511,7 @@ iz_ac02,142,85,6	script	Lusa#ac	4_F_GUNSLINGER,{
 			mes "Ricorda, se ti ritrovi in un buco, la prima cosa da fare è smettere di scavare!";
 			close2;
 			warp "que_ng", 150, 167;
+			callfunc "F_AcademyFirstJobQuest", Job_Gunslinger;
 			end;
 		case 4:
 			mes "[Lusa]";
@@ -8399,6 +8434,7 @@ iz_ac02,70,85,5	script	Arang#ac	4_F_TAEKWON,{
 								setquest 13101;
 								cutin "", 255;
 								warp "pay_fild08", 148, 76;
+								callfunc "F_AcademyFirstJobQuest", Job_Taekwon;
 								end;
 							}
 						} else {
@@ -8756,6 +8792,7 @@ iz_ac02,65,109,5	script	Archer Teacher#ac	4_M_ARCHER,{
 								nov_3_archer = 1;
 								setquest 14142;
 								warp "pay_fild01", 339, 346;
+								callfunc "F_AcademyFirstJobQuest", Job_Archer;
 								end;
 							}
 							cutin "gnor.bmp", 2;
@@ -8918,6 +8955,7 @@ iz_ac02,60,51,5	script	Swordman Trainer#ac	4_M_SWORDMAN,{
 					mes "a ovest del centro Izlude Plaza.";
 					mes "Dovrebbe essere molto facile da trovare.";
 					cutin "", 255;
+					callfunc "F_AcademySwordmanGuild";
 					nov_3_swordman = 4;
 					if (isbegin_quest(1230))
 						erasequest 1230;
@@ -9047,6 +9085,7 @@ iz_ac02,60,51,5	script	Swordman Trainer#ac	4_M_SWORDMAN,{
 						mes "a ovest del centro Izlude Plaza.";
 						mes "Dovrebbe essere molto facile da trovare.";
 						cutin "", 255;
+						callfunc "F_AcademySwordmanGuild";
 						nov_3_swordman = 4;
 						if (isbegin_quest(1230))
 							erasequest 1230;
@@ -9063,6 +9102,7 @@ iz_ac02,60,51,5	script	Swordman Trainer#ac	4_M_SWORDMAN,{
 					mes "a ovest del centro Izlude Plaza.";
 					mes "Dovrebbe essere molto facile da trovare.";
 					cutin "", 255;
+					callfunc "F_AcademySwordmanGuild";
 					nov_3_swordman = 4;
 					if (isbegin_quest(1230))
 						erasequest 1230;
@@ -9089,6 +9129,7 @@ iz_ac02,60,51,5	script	Swordman Trainer#ac	4_M_SWORDMAN,{
 				mes "a ovest del centro Izlude Plaza.";
 				mes "Dovrebbe essere molto facile da trovare.";
 				cutin "", 255;
+				callfunc "F_AcademySwordmanGuild";
 				nov_3_swordman = 4;
 				if (isbegin_quest(1230))
 					erasequest 1230;
@@ -9155,6 +9196,7 @@ iz_ac02,53,48,5	script	Swordman Assistant#ac	4_M_KY_KNT,{
 		mes "Dal centro, vai a ovest.";
 		mes "Dovrebbe essere facile da trovare.";
 		cutin "", 255;
+		callfunc "F_AcademySwordmanGuild";
 		if (isbegin_quest(1230))
 			erasequest 1230;
 		close;
@@ -9472,6 +9514,7 @@ iz_ac02,148,110,3	script	Mage Chuck#ac	4_M_JOB_WIZARD,{
 									setquest 9264;
 									savepoint "geffen",120,38,1,1;
 									warp "gef_fild07", 88, 205;
+									callfunc "F_AcademyFirstJobQuest", Job_Mage;
 									end;
 								}
 							}
@@ -9683,6 +9726,7 @@ iz_ac02,50,169,3	script	Salim Hamid#ac	1_M_MERCHANT,{
 			close2;
 			setquest 12307;
 			warp "pay_fild03", 388, 68;
+			callfunc "F_AcademyFirstJobQuest", Job_Merchant;
 			end;
 		}
 	}
@@ -10487,6 +10531,7 @@ iz_ac02,52,136,3	script	Guest Lecturer Mayssel#0	4_F_MAYSEL,{
 						close2;
 						cutin "", 255;
 						warp "morocc", 30, 290;
+						callfunc "F_AcademyFirstJobQuest", Job_Thief;
 						end;
 					} else {
 						mes "[Mayssel]";
@@ -12235,6 +12280,7 @@ iz_ac02,156,169,5	script	Acolyte Leader Alice#2	4_F_ACOLYTE,{
 					close2;
 					cutin "", 255;
 					warp "prt_fild08", 170, 369;
+					callfunc "F_AcademyFirstJobQuest", Job_Acolyte;
 					end;
 				}
 			case 5:
@@ -12515,8 +12561,10 @@ iz_ac02,140,139,5	script	Ninja Guide#ac	4_M_NINJA_BLUE,{
 				mes "Seleziona ^ff0000Confirm^000000 per andare ad Amatsu.";
 				cutin "", 255;
 				next;
-				if (select("Conferma", "Annulla") == 1)
+				if (select("Conferma", "Annulla") == 1) {
 					warp "amatsu", 112, 141;
+					callfunc "F_AcademyFirstJobQuest", Job_Ninja;
+				}
 				mes "Guida Ninja";
 				mes "............";
 				close2;

@@ -40,6 +40,8 @@ moc_ruins,118,99,5	script	Roberto	88,{
 			mes " ";
 			mes "Sei...";
 			next;
+			if (checkquest(97103) == -1)
+				setquest 97103;
 			if ((countitem(907) > 19) && (countitem(921) > 6) && (countitem(906) > 40) && (countitem(1019) > 12) && (countitem(501) > 0)) {
 				mes "[Roberto]";
 				mes "Li hai portati!";
@@ -52,6 +54,7 @@ moc_ruins,118,99,5	script	Roberto	88,{
 				delitem 1019,13; //Wooden_Block
 				delitem 501,1; //Red_Potion
 				skill "AC_MAKINGARROW",1,SKILL_PERM;
+				completequest 97103;
 				mes "[Roberto]";
 				mes "Non c'è bisogno di preoccuparsi delle frecce ora.";
 				mes "Oh, e per caso hai visto";
@@ -102,15 +105,11 @@ moc_ruins,118,99,5	script	Roberto	88,{
 				mes "Sono stato molto solo da quando ho lasciato la mia città natale.";
 				mes "Vorrei curare la mia malinconia per casa";
 				mes "con cose da lì.";
-				mes "Portami 20 resine dagli alberi nel ";
-				mes "Foresta Payon, e 1 Pozione Rossa";
-				mes "venduto nel negozio.";
+				mes "Portami 20 Resin e 1 Red_Potion.";
 				next;
 				mes "[Roberto]";
-				mes "Anche, 13 Tronchi dai Salici che";
-				mes "vivere vicino alla foresta di Payon,";
-				mes "Scala appuntita 41,";
-				mes "7 spore di fungo.";
+				mes "Mi servono anche 13 Wooden_Block, 41 Pointed_Scale";
+				mes "e 7 Mushroom_Spore.";
 				mes "Se mi porti tutti questi,";
 				next;
 				mes "[Roberto]";
@@ -173,7 +172,7 @@ payon,103,63,3	script	Jason	88,3,3,{
 				mes "[Jason]";
 				mes "Stai scherzando, vero?";
 				mes "Oh mio Dio, non lo sai nemmeno";
-				mes "Freccia respinge a quel livello?";
+				mes "Arrow Repel a quel livello?";
 				mes "Sei una persona strana.";
 				next;
 				mes "[Jason]";
@@ -200,19 +199,21 @@ payon,103,63,3	script	Jason	88,3,3,{
 				mes "[Jason]";
 				mes "Innanzitutto, perché devi modificare un arco";
 				mes "porta un arbalusto che non usi.";
-				mes "10 Tentacoli, 10 Bolle di Uccelli,";
-				mes "Tre Code Yoyo... queste sono molto elastiche.";
-				mes "Anche, 2 Smeraldi. Ed ultimo ma non meno importante...";
-				mes "36 bottiglie di Succo di Banana che adoro!";
+				mes "10 Tentacle, 10 Bill_Of_Birds,";
+				mes "3 Yoyo_Tail... sono molto elastici.";
+				mes "2 Azure_Jewel e, ultimo ma non meno importante...";
+				mes "36 Banana_Juice che adoro!";
 				next;
 				mes "[Jason]";
 				mes "......Ehem!";
 				mes "Se porti tutti questi,";
 				mes "Ti insegnerò Arrow Repel.";
 				mes "Allora, ci vediamo di nuovo.";
-				mes "Sarò arrabbiato se non porti il Succo di Banana.";
+				mes "Sarò arrabbiato se non porti Banana_Juice.";
 				close;
 			case 2:
+				if (checkquest(97104) == -1)
+					setquest 97104;
 				if ((countitem(721) > 1) && (countitem(942) > 2) && (countitem(962) > 9) && (countitem(925) > 9) && (countitem(532) > 35)) {
 					mes "[Jason]";
 					mes "Ok! Perfetto!";
@@ -225,6 +226,7 @@ payon,103,63,3	script	Jason	88,3,3,{
 					delitem 925,10; //Bill_Of_Birds
 					delitem 532,36; //Banana_Juice
 					skill "AC_CHARGEARROW",1,SKILL_PERM;
+					completequest 97104;
 					mes "[Jason]";
 					mes "Oh, funziona meglio di quanto mi aspettassi!";
 					mes "Non sarà necessario modificare il fiocco!";
@@ -237,7 +239,7 @@ payon,103,63,3	script	Jason	88,3,3,{
 				mes "[Jason]";
 				mes "Mmh... peccato.";
 				mes "Ti mancano delle cose.";
-				mes "Ancora una volta, hai bisogno di 2 Smeraldi,";
+				mes "Ancora una volta, hai bisogno di 2 Azure_Jewel,";
 				mes "Tre Code di Yoyo, dieci tentacoli,";
 				mes "10 Uccelli di Legge, e ultimo ma";
 				mes "non meno di 36 bottiglie di succo di banana!";

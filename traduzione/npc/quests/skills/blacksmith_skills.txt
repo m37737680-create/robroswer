@@ -154,7 +154,7 @@ geffen,178,72,3	script	Akkie#qsk_bs	726,{
 			mes "alcuni materiali così che io possa";
 			mes "dimostrare la forgiatura di";
 			mes "zeny contraffatto. Per favore";
-			mes "portami 1 Acciaio, 5 Carbone,";
+			mes "portami 1 Steel, 5 Coal,";
 			mes "1 Martello da fabbro e... e...";
 			next;
 			mes "[Akkie]";
@@ -174,9 +174,9 @@ geffen,178,72,3	script	Akkie#qsk_bs	726,{
 			mes "............";
 			next;
 			mes "[Akkie]";
-			mes "^0000FF1 Acciaio^000000,";
-			mes "^0000FF5 Carbone^000000,";
-			mes "^0000FF1 Martello di ferro^000000,";
+			mes "^0000FF1 Steel^000000,";
+			mes "^0000FF5 Coal^000000,";
+			mes "^0000FF1 Iron_Hammer^000000,";
 			mes "^0000FF500 zeny^000000 e";
 			mes "^0000FF1 Detrimindexta^000000. Vorrei";
 			mes "mi porti quelli, per favore?";
@@ -202,6 +202,8 @@ geffen,178,72,3	script	Akkie#qsk_bs	726,{
 			mes "utile! Quindi portami quelli";
 			mes "materiali presto, va bene?";
 			BLACK_SK = 1;
+			if (checkquest(97112) == -1)
+				setquest 97112;
 			close;
 		}
 		mes "[Akkie]";
@@ -232,9 +234,9 @@ geffen,178,72,3	script	Akkie#qsk_bs	726,{
 			mes "sei bravo subito.";
 			next;
 			mes "[Akkie]";
-			mes "^0000FF1 Acciaio^000000,";
-			mes "^0000FF5 Carbone^000000,";
-			mes "^0000FF1 Martello di ferro^000000,";
+			mes "^0000FF1 Steel^000000,";
+			mes "^0000FF5 Coal^000000,";
+			mes "^0000FF1 Iron_Hammer^000000,";
 			mes "^0000FF500 zeny^000000 e";
 			mes "^0000FF1 Detrimindexta^000000";
 			mes "Non dimenticare, ok?";
@@ -296,7 +298,7 @@ geffen,178,72,3	script	Akkie#qsk_bs	726,{
 		mes "[Akkie]";
 		mes "Prometto che la prossima volta";
 		mes "Non farò pasticci! Tutto ciò di cui ho bisogno";
-		mes "È 1 Acciaio e 3 più Carbone!";
+		mes "È 1 Steel e 3 Coal!";
 		mes "Per favore non essere arrabbiato con";
 		mes "io, è stato solo un incidente!";
 		next;
@@ -308,8 +310,8 @@ geffen,178,72,3	script	Akkie#qsk_bs	726,{
 		mes "[Akkie]";
 		mes "Sì, sì! Oh, grazie";
 		mes "grazie per essere così generoso!";
-		mes "Solo portami ^FF00001 Acciaio^000000 e";
-		mes "^FF00003 Carbone^000000 e riproveremo!";
+		mes "Solo portami ^FF00001 Steel^000000 e";
+		mes "^FF00003 Coal^000000 e riproveremo!";
 		BLACK_SK = 3;
 		close;
 	}
@@ -317,7 +319,7 @@ geffen,178,72,3	script	Akkie#qsk_bs	726,{
 		if (countitem(999) < 1 || countitem(1003) < 3) {
 			mes "[Akkie]";
 			mes "Tutto quello che ho bisogno che tu faccia";
-			mes "mi porti 1 Acciaio e";
+			mes "mi porti 1 Steel e";
 			mes "Tre carboni. Poi dovrei";
 			mes "essere in grado di insegnarti il";
 			mes "Abilità di vendita dubbia~";
@@ -415,6 +417,7 @@ geffen,178,72,3	script	Akkie#qsk_bs	726,{
 		else
 			BLACK_SK = 7;
 		skill "BS_UNFAIRLYTRICK",1,SKILL_PERM;
+		completequest 97112;
 		next;
 		mes "[Akkie]";
 		mes "Anche il 90% del costo di";

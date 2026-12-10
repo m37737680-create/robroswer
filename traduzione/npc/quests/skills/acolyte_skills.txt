@@ -22,7 +22,7 @@ prt_church,173,23,4	script	Cleric	79,{
 	mes "e ti?";
 	mes "Sono qui per assisterti.";
 	next;
-	switch (select("^3355FF Su l'abilità nascosta dell'accolito ^000000 ..:^3355FF Luce sacra ^000000 addestramento:Termina conversazione")) {
+	switch (select("^3355FF Su l'abilità nascosta dell'accolito ^000000 ..:^3355FF Holy Light ^000000 addestramento:Termina conversazione")) {
 	case 1:
 		mes "[Acolita Klift]";
 		mes "I nostri membri del clero";
@@ -35,15 +35,15 @@ prt_church,173,23,4	script	Cleric	79,{
 		mes "Di fronte a un grande pericolo e";
 		mes "una lotta senza fine contro il male,";
 		mes "i nostri fratelli hanno molto bisogno di assistenza.";
-		mes "^3355FF' Luce Sacra '^000000 è quell'abilità.";
+		mes "^3355FF' Holy Light '^000000 è quell'abilità.";
 		mes "Per acquisire questa abilità per te stesso,";
 		mes "richiede un po' di lavoro.";
 		next;
 		mes "[Acolita Klift]";
 		mes "Per acquisire la capacità, devi trovare questi oggetti.";
-		mes "^FF33551 Opal^000000";
-		mes "^FF33551 Blu Cristallo^000000";
-		mes "^FF33551 Rosario^000000 ";
+		mes "^FF33551 White_Jewel^000000";
+		mes "^FF33551 Crystal_Blue^000000";
+		mes "^FF33551 Rosary^000000 ";
 		next;
 		mes "[Acolita Klift]";
 		mes "Per poter anche solo usare questa abilità,";
@@ -68,10 +68,12 @@ prt_church,173,23,4	script	Cleric	79,{
 			mes "questa abilità per il lavoro di bene";
 			close;
 		}
+		if (checkquest(97102) == -1)
+			setquest 97102;
 		if ((countitem(727) > 0) && (countitem(991) > 0) && (countitem(2608) > 0) && (JobLevel > 29 || (BaseJob == Job_Priest || BaseJob == Job_Monk)) && (BaseClass == Job_Acolyte)) {
 			mes "[Acolita Klift]";
 			mes "La tua fede si è rivelata degna";
-			mes "per che tu ottenga la capacità ' Luce Sacra '.";
+			mes "per che tu ottenga la capacità ' Holy Light '.";
 			mes "La tua abilità è adeguata";
 			mes "per usare questa abilità.";
 			mes "Usalo con saggezza. . .";
@@ -80,8 +82,9 @@ prt_church,173,23,4	script	Cleric	79,{
 			delitem 991,1; //Crystal_Blue
 			delitem 2608,1; //Rosary
 			skill "AL_HOLYLIGHT",1,SKILL_PERM;
+			completequest 97102;
 			mes "[Acolita Klift]";
-			mes "Ora conosci ' Luce Sacra '";
+			mes "Ora conosci ' Holy Light '";
 			mes "Puoi usare questa abilità solo nel";
 			mes "migliore condotta . . . . .";
 			close;
@@ -89,7 +92,7 @@ prt_church,173,23,4	script	Cleric	79,{
 		mes "[Acolita Klift]";
 		mes "Oh, è chiaro. . .";
 		mes "Non sei ancora pronto a";
-		mes "ricevere l'abilità ' Luce Sacra '";
+		mes "ricevere l'abilità ' Holy Light '";
 		next;
 		mes "[Acolita Klift]";
 		mes "Devi ascoltare attentamente quello che";

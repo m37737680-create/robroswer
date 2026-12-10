@@ -26,10 +26,12 @@ moc_prydb1,154,128,4	script	Alcouskou	118,{
 		mes "come conoscenza inutile, ma non lo è";
 		mes "Lasciami spiegare.";
 		next;
-		switch (select("Sprinkle Sand:BAck Slide:Pick Stone:Throw Stone:Tornerò più tardi.")) {
+		switch (select("Sprinkle Sand:Back Slide:Pick Stone:Throw Stone:Tornerò più tardi.")) {
 		case 1:
 			switch (skill_thief_1) {
 			case 0:
+				if (checkquest(97117) == -1)
+					setquest 97117;
 				if ((countitem(7041) > 4) && ((JobLevel > 24) || (BaseJob == Job_Assassin || BaseJob == Job_Rogue))) {
 					mes "[Alcouskou]";
 					mes "Fortunatamente, hai portato qualche";
@@ -159,9 +161,12 @@ moc_prydb1,154,128,4	script	Alcouskou	118,{
 				mes "aiutarti nel futuro. -";
 				delitem 7042,1; //Leather_Bag_Of_Infinity
 				skill "TF_SPRINKLESAND",1,SKILL_PERM;
+				completequest 97117;
 				close;
 			}
 	case 2:
+		if (checkquest(97118) == -1)
+			setquest 97118;
 		if ((countitem(940) > 19) && ((JobLevel > 34) || (BaseJob == Job_Assassin || BaseJob == Job_Rogue))) {
 			mes "[Alcouskou]";
 			mes "Ok! Facciamo pratica!";
@@ -181,6 +186,7 @@ moc_prydb1,154,128,4	script	Alcouskou	118,{
 			mes "la tua abilità da sola.";
 			delitem 940,20; //Grasshopper's_Leg
 			skill "TF_BACKSLIDING",1,SKILL_PERM;
+			completequest 97118;
 			close;
 		}
 		mes "[Alcouskou]";
@@ -248,6 +254,8 @@ moc_prydb1,154,128,4	script	Alcouskou	118,{
 		mes "Se non è così, non posso insegnarti.";
 		close;
 	case 3:
+		if (checkquest(97119) == -1)
+			setquest 97119;
 		if ((countitem(912) > 0) && (countitem(948) > 0) && (countitem(908) > 4) && ((JobLevel > 19) || (BaseJob == Job_Assassin || BaseJob == Job_Rogue))) {
 			mes "[Alcouskou]";
 			mes "Wow, hai già preparato?";
@@ -282,6 +290,7 @@ moc_prydb1,154,128,4	script	Alcouskou	118,{
 			delitem 948,1; //Bear's_Foot
 			delitem 908,5; //Spawn
 			skill "TF_PICKSTONE",1,SKILL_PERM;
+			completequest 97119;
 			close;
 		}
 		mes "[Alcouskou]";
@@ -349,6 +358,8 @@ moc_prydb1,154,128,4	script	Alcouskou	118,{
 		mes "Dirigiti in quel punto, e raccogli tutti gli ogetti e torna da me!";
 		close;
 	case 4:
+		if (checkquest(97120) == -1)
+			setquest 97120;
 		if ((countitem(910) > 1) && (countitem(911) > 1) && ((JobLevel > 14) || (BaseJob == Job_Assassin || BaseJob == Job_Rogue))) {
 			mes "[Alcouskou]";
 			mes "Wow! Hai già raccolto gli oggetti!";
@@ -375,6 +386,7 @@ moc_prydb1,154,128,4	script	Alcouskou	118,{
 			delitem 910,2; //Garlet
 			delitem 911,2; //Scell
 			skill "TF_THROWSTONE",1,SKILL_PERM;
+			completequest 97120;
 			close;
 		}
 		mes "[Alcouskou]";

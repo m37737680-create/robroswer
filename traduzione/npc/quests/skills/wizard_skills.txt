@@ -43,6 +43,7 @@ gef_tower,115,36,4	script	Meow#q_wiz	876,{
 				mes "battitura feroce a te.";
 				specialeffect2 EF_ABSORBSPIRITS;
 				skill "WZ_SIGHTBLASTER",1,SKILL_PERM;
+				completequest 97107;
 				next;
 				mes "[Miao]";
 				mes "Ricordi ora?";
@@ -203,10 +204,10 @@ gef_tower,115,36,4	script	Meow#q_wiz	876,{
 			next;
 			mes "[Miao]";
 			mes "Vai e portami";
-			mes "^FF000010 Crystal Blues^000000,";
-			mes "^FF000010 Vite verdi^000000,";
-			mes "^FF000010 Globuli rossi^000000 e";
-			mes "^FF000010 Venti di Verdura^000000.";
+			mes "^FF000010 Crystal_Blue^000000,";
+			mes "^FF000010 Yellow_Live^000000,";
+			mes "^FF000010 Boody_Red^000000 e";
+			mes "^FF000010 Wind_Of_Verdure^000000.";
 			next;
 			mes "[Miao]";
 			mes "Non è molto,";
@@ -215,6 +216,8 @@ gef_tower,115,36,4	script	Meow#q_wiz	876,{
 			mes "puoi. Mentre sei là fuori,";
 			mes "Farò un altro pisolino~";
 			set WIZ_SK,3;
+			if (checkquest(97107) == -1)
+				setquest 97107;
 			close;
 		}
 		else if (WIZ_SK == 3) {
@@ -229,10 +232,10 @@ gef_tower,115,36,4	script	Meow#q_wiz	876,{
 				next;
 				mes "[Miao]";
 				mes "Ho detto di portare";
-				mes "^ff000010 Crystal Blue^000000,"  ;
-				mes "^ff000010 Yellow Live^000000,";
-				mes "^ff000010 Boody Red^000000 e";
-				mes "^ff000010 Wind Of Verdure^000000!";
+				mes "^ff000010 Crystal_Blue^000000,";
+				mes "^ff000010 Yellow_Live^000000,";
+				mes "^ff000010 Boody_Red^000000 e";
+				mes "^ff000010 Wind_Of_Verdure^000000!";
 				mes "puoi trovare maggiori informazioni su dove trovarli sul sito";
 				mes "nella sezione item database scrivere il nome dell'oggetto";
 				mes "e selezionare i vari mob che li droppano";
@@ -304,6 +307,7 @@ gef_tower,115,36,4	script	Meow#q_wiz	876,{
 			delitem 992,10; //Wind_Of_Verdure
 			set WIZ_SK,100;
 			skill "WZ_SIGHTBLASTER",1,SKILL_PERM;
+			completequest 97107;
 			next;
 			mes "[Miao]";
 			mes "Sono così stanco di tutto";

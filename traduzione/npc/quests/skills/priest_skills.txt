@@ -238,17 +238,19 @@ prt_church,111,112,1	script	Sister Linus	79,{
 				mes "Suorella Linus";
 				mes "Ah, devi";
 				mes "anche portami";
-				mes "^3131FF30 Acque Sacre e";
-				mes "20 Pietre Preziose Blu^000000";
+				mes "^3131FF30 Holy_Water e";
+				mes "20 Blue_Gemstone^000000";
 				mes "quindi puoi tentare";
 				mes "imparare la capacità.";
 				set PRIEST_SK,2;
+				if (checkquest(97121) == -1)
+					setquest 97121;
 				next;
 				mes "Suorella Linus";
 				mes "Ehm, ma se non riesci a";
 				mes "impara Redemptio, tu";
-				mes "perdere 1 Acqua Santa e";
-				mes "1 Pietra preziosa blu e";
+				mes "perdere 1 Holy_Water e";
+				mes "1 Blue_Gemstone e";
 				mes "dovrai riprovarci...";
 				close;
 			}
@@ -268,8 +270,8 @@ prt_church,111,112,1	script	Sister Linus	79,{
 					mes "tutto quello che tu";
 					mes "devo imparare Redemptio.";
 					mes "Sei pronto a provarlo? Se tu";
-					mes "fallirai, perderai 1 Acqua Santa";
-					mes "e 1 Pietra Blu, ok?";
+					mes "fallirai, perderai 1 Holy_Water";
+					mes "e 1 Blue_Gemstone, ok?";
 					next;
 					mes "Suorella Linus";
 					mes "Ora, per favore";
@@ -311,6 +313,7 @@ prt_church,111,112,1	script	Sister Linus	79,{
 						delitem 523,30; //Holy_Water
 						set PRIEST_SK,100;
 						skill "PR_REDEMPTIO",1,SKILL_PERM;
+						completequest 97121;
 						close;
 					}
 					else {
@@ -332,8 +335,8 @@ prt_church,111,112,1	script	Sister Linus	79,{
 					mes "Suorella Linus";
 					mes "Se vuoi provare a imparare";
 					mes "Redemptio, per favore porta";
-					mes "^3131FF20 Pietre preziose blu^000000 e";
-					mes "^3131FF30 Acque Sacre^000000. Ah, e";
+					mes "^3131FF20 Blue_Gemstone e";
+					mes "^3131FF30 Holy_Water. Ah, e";
 					mes "devi imparare ^3131FFLivello 1";
 					mes "Risurrezione^000000 prima.";
 					close;
@@ -343,8 +346,8 @@ prt_church,111,112,1	script	Sister Linus	79,{
 				mes "Suorella Linus";
 				mes "Se vuoi provare a imparare";
 				mes "Redemptio, per favore porta";
-				mes "^3131FF20 Pietre preziose blu^000000 e";
-				mes "^3131FF30 Acque Sacre^000000. Ah, e";
+				mes "^3131FF20 Blue_Gemstone e";
+				mes "^3131FF30 Holy_Water. Ah, e";
 				mes "devi imparare ^3131FFLivello 1";
 				mes "Risurrezione^000000 prima.";
 				close;

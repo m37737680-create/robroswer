@@ -78,6 +78,8 @@ prontera,174,328,3	script	Young Man#bard_q1	89,3,3,{
 				mes "devi davvero rilassarti.";
 				mes "Qui, un drink su di me.";
 				next;
+				if (qskill_bard == 0 && checkquest(97122) == -1)
+					setquest 97122;
 				if (countitem(12112) > 0) {
 					mes "Giovane uomo timido";
 					mes "Oh~! Non è che";
@@ -437,6 +439,7 @@ morocc_in,169,72,7	script	Spiteful-Looking Bard#bs	741,3,3,{
 				mes "il controllo dei loro corpi. Non è un talento fatale, ma è efficace";
 				mes "nel mentalmente turbare il tuo nemico. Usa questa abilità con grande saggezza.";
 				skill "BA_PANGVOICE",1,SKILL_PERM;
+				completequest 97122;
 				close;
 			}
 		}
@@ -490,6 +493,7 @@ morocc_in,169,72,7	script	Spiteful-Looking Bard#bs	741,3,3,{
 				specialeffect2 EF_TALK_FROSTJOKE;
 				delitem 7277,1; //Munak_Doll
 				skill "BA_PANGVOICE",1,SKILL_PERM;
+				completequest 97122;
 				set qskill_bard,9;
 				next;
 				mes "[Rivolta]";
@@ -572,6 +576,7 @@ morocc_in,169,72,7	script	Spiteful-Looking Bard#bs	741,3,3,{
 				specialeffect2 EF_TALK_FROSTJOKE;
 				delitem 574,5; //Egg
 				skill "BA_PANGVOICE",1,SKILL_PERM;
+				completequest 97122;
 				set qskill_bard,9;
 				next;
 				mes "[Rivolta]";

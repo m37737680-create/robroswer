@@ -85,7 +85,7 @@ yuno_in03,176,24,3	script	Mischna	755,{
 			setarray .@Skill[0],1018,1017,1019,1008;
 			setarray .@Skill$[0],"Fire","Earth","Wind","Water";
 			while(1) {
-				set .@i, select("Cambiamento Elementale di Fuoco:Cambiamento Elementale della Terra:Cambiamento Elementale del Vento:Cambiamento Elementale dell'Acqua")-1;
+				set .@i, select("Fire Elemental Change:Earth Elemental Change:Wind Elemental Change:Water Elemental Change")-1;
 				if(getskilllv(.@ReqSkill[.@i]) == 0) {
 					mes "[Mishuna]";
 					mes "Mi dispiace, ma non hai";
@@ -100,9 +100,9 @@ yuno_in03,176,24,3	script	Mischna	755,{
 					mes "[Mishuna]";
 					mes "Molto bene, io lo farò";
 					mes "ti insegno il ^FF0000"+.@Skill$[.@i];
-					mes "Cambiamento Elementale^000000 abilità";
-					mes "e il Convertitore Elementale ^FF0000";
-					mes "Abilità di creazione^000000. Per favore resta";
+					mes "Elemental Change^000000 skill";
+					mes "e la skill ^FF0000Elemental Converter Creation^000000.";
+					mes "Per favore resta";
 					mes "ancora mentre canto questo incantesimo.";
 					next;
 					mes "[Mishuna]";
@@ -113,10 +113,9 @@ yuno_in03,176,24,3	script	Mischna	755,{
 					mes "Sì!";
 					specialeffect2 EF_BRANDISHSPEAR;
 					next;
-					mes "^3355FFHai avuto successo";
-					mes "imparato il "+.@Skill$[.@i]+" Elementale";
-					mes "Cambiare abilità e l'Elementale";
-					mes "Creazione abilità Converter.^000000";
+					mes "^3355FFHai imparato con successo";
+					mes .@Skill$[.@i]+" Elemental Change";
+					mes "e Elemental Converter Creation.^000000";
 					skill .@Skill[.@i],1,SKILL_PERM;
 					if(.@Convert == 0)
 						skill "SA_CREATECON",1,SKILL_PERM;
@@ -142,10 +141,8 @@ yuno_in03,176,24,3	script	Mischna	755,{
 			mes "Sì!";
 			specialeffect2 EF_BRANDISHSPEAR;
 			next;
-			mes "^3355FFHai recuperato con successo";
-			mes "il Convertitore Elementale";
-			mes "Abilità di creazione e sono";
-			mes "riutilizzarlo di nuovo.^000000";
+			mes "^3355FFHai recuperato la skill";
+			mes "Elemental Converter Creation.^000000";
 			skill "SA_CREATECON",1,SKILL_PERM;
 			next;
 		}
@@ -185,14 +182,14 @@ yuno_in03,176,24,3	script	Mischna	755,{
 		mes "Il primo si chiama ^FF0000Elemental";
 		mes "Cambiare^000000, che ti permette di";
 		mes "cambiare l'attributo di un mostro";
-		mes "secondo l'elemento specifico della abilità Cambiamento Elementale";
+		mes "secondo l'elemento specifico della skill Elemental Change";
 		mes "che hai imparato.";
 		next;
 		mes "[Mishuna]";
 		mes "Il secondo si chiama";
-		mes "Creazione Convertitore Elementale,";
+		mes "Elemental Converter Creation,";
 		mes "che ti permette di creare";
-		mes "convertire gli oggetti necessari per usare la abilità Cambiamento Elementale.";
+		mes "convertire gli oggetti necessari per usare la skill Elemental Change.";
 		next;
 		mes "[Mishuna]";
 		mes "Sebbene la conoscenza di";
@@ -227,11 +224,9 @@ yuno_in03,176,24,3	script	Mischna	755,{
 		mes "avrai bisogno di portare...";
 		next;
 		mes "[Mishuna]";
-		mes "^ff00007 Corne^000000,";
-		mes "^ff000012 Conchiglie Arcobaleno^000000,";
-		mes "^ff000010 Conchiglie della chiocciola^000000,";
-		mes "^ff00004 Pergamene vuote^000000 e";
-		mes "^ff000010 Code di scorpione^000000.^000000";
+		mes "^ff000010 Scorpion_Tail^000000, 7 Horn,";
+		mes "12 Rainbow_Shell, 10 Snail's_Shell e";
+		mes "4 Blank_Scroll.";
 		next;
 		mes "[Mishuna]";
 		mes "Bene, sarò";
@@ -240,6 +235,8 @@ yuno_in03,176,24,3	script	Mischna	755,{
 		mes "ho bisogno di questi articoli per creare";
 		mes "un convertitore così che tu possa imparare l'abilità dal mio esempio...";
 		set SAG_SK,1;
+		if (checkquest(97124) == -1)
+			setquest 97124;
 		close;
 	}
 	else if(SAG_SK == 1) {
@@ -253,19 +250,17 @@ yuno_in03,176,24,3	script	Mischna	755,{
 			mes "non dimenticare la prossima volta...";
 			next;
 			mes "[Mishuna]";
-			mes "^ff00007 Corne^000000,";
-			mes "^ff000012 Conchiglie Arcobaleno^000000,";
-			mes "^ff000010 Conchiglie della chiocciola^000000,";
-			mes "^ff00004 Pergamene vuote^000000 e";
-			mes "^ff000010 Code di scorpione^000000.^000000";
+			mes "^ff000010 Scorpion_Tail^000000, 7 Horn,";
+			mes "12 Rainbow_Shell, 10 Snail's_Shell e";
+			mes "4 Blank_Scroll.";
 			next;
 			mes "[Mishuna]";
 			mes "Non dimenticare che abbiamo bisogno di";
 			mes "tutti questi articoli per creare";
 			mes "un convertitore così che tu possa";
-			mes "impara il Convertitore Elementale";
-			mes "Abilità di creazione guardando";
-			mes "me lo dimostro per te.";
+			mes "per imparare la skill";
+			mes "Elemental Converter Creation";
+			mes "guardando la mia dimostrazione.";
 			close;
 		}
 		else {
@@ -283,7 +278,7 @@ yuno_in03,176,24,3	script	Mischna	755,{
 			mes "di convertitori elementali di Terra.";
 			next;
 			mes "[Mishuna]";
-			mes "^FF0000Conferisce a Tornado^000000 la possibilità di";
+			mes "^FF0000Endow Tornado^000000 consente di";
 			mes "la creazione dell'elemento vento";
 			mes "convertitori, e ^FF0000Endow Tsunami^000000";
 			mes "consente la creazione di Acqua";
@@ -294,7 +289,7 @@ yuno_in03,176,24,3	script	Mischna	755,{
 			mes "Ora, il tuo convertitore elementale";
 			mes "il tasso di successo della creazione dipende";
 			mes "al livello di Endow Blaze, Endow Quake, Endow Tornado,";
-			mes "o conferire abilità di tsunami, e";
+			mes "o Endow Tsunami, e";
 			mes "le tue capacità.";
 			next;
 			mes "[Mishuna]";
@@ -317,6 +312,7 @@ yuno_in03,176,24,3	script	Mischna	755,{
 			delitem 7433,4; // Blank_Scroll
 			set SAG_SK,2;
 			skill "SA_CREATECON",1,SKILL_PERM;
+			completequest 97124;
 			next;
 			mes "[Mishuna]";
 			mes "Wow, "+strcharinfo(0)+"!";
@@ -328,7 +324,7 @@ yuno_in03,176,24,3	script	Mischna	755,{
 			mes "[Mishuna]";
 			mes "Ora sei pronto a";
 			mes "impara l'altra abilità,";
-			mes "Cambiamento Elementale. Va bene,";
+			mes "Elemental Change. Va bene,";
 			mes "Devo preparare alcune cose";
 			mes "per questa lezione, quindi ci incontreremo";
 			mes "e ne discutiamo dopo, ok?";
@@ -338,7 +334,7 @@ yuno_in03,176,24,3	script	Mischna	755,{
 	else if(SAG_SK == 2) {
 		if(getskilllv("SA_CREATECON") == 0) {
 			skill "SA_CREATECON",1,SKILL_PERM;
-			mes "Mi sono ricordato della abilità di Creazione Convertitore Elementale ^ff0000Elemental Converter Creation skill^000000 Mentre parlo con Mishuna!";
+			mes "Ho ricordato la skill ^ff0000Elemental Converter Creation^000000 parlando con Mishuna!";
 			next;
 		}
 		mes "[Mishuna]";
@@ -357,10 +353,10 @@ yuno_in03,176,24,3	script	Mischna	755,{
 		next;
 		setarray .@ReqSkill[0],280,283,282,281;
 		setarray .@ReqSkill$[0],"Blaze","Quake","Tornado","Tsunami";
-		setarray .@ReqItem$[0],"Red Bloods","Green Lives","Wind of Verdure","Crystal Blues";
+		setarray .@ReqItem$[0],"Red_Blood","Green_Live","Wind_Of_Verdure","Crystal_Blue";
 		setarray .@Skill$[0],"Fire","Earth","Wind","Water";
 		while(1) {
-			set .@i, select("Cambiamento Elementale di Fuoco:Cambiamento Elementale della Terra:Cambiamento Elementale del Vento:Cambiamento Elementale dell'Acqua")-1;
+			set .@i, select("Fire Elemental Change:Earth Elemental Change:Wind Elemental Change:Water Elemental Change")-1;
 			if(getskilllv(.@ReqSkill[.@i]) == 0) {
 				mes "[Mishuna]";
 				mes "Mi dispiace, ma non hai";
@@ -378,11 +374,13 @@ yuno_in03,176,24,3	script	Mischna	755,{
 				next;
 				mes "[Mishuna]";
 				mes "^FF000020 "+.@ReqItem$[.@i]+"^000000,";
-				mes "^FF00001 Payon Solution^000000 e";
-				mes "^FF00001 Morocc Soluzione^000000. Per favore";
+				mes "^FF00001 Payon_Potion^000000 e";
+				mes "^FF00001 Morocc_Potion^000000. Per favore";
 				mes "ritornare a me una volta che hai";
 				mes "tutti i materiali pronti.";
 				set SAG_SK, 10 * (.@i+1); //10,20,30,40
+				if (checkquest(97125) == -1)
+					setquest 97125;
 				close;
 			}
 		}
@@ -390,12 +388,12 @@ yuno_in03,176,24,3	script	Mischna	755,{
 	else if(SAG_SK == 10 || SAG_SK == 20 || SAG_SK == 30 || SAG_SK == 40) {
 		if(getskilllv("SA_CREATECON") == 0) {
 			skill "SA_CREATECON",1,SKILL_PERM;
-			mes "Mi sono ricordato della abilità di Creazione Convertitore Elementale ^ff0000Elemental Converter Creation skill^000000 Mentre parlo con Mishuna!";
+			mes "Ho ricordato la skill ^ff0000Elemental Converter Creation^000000 parlando con Mishuna!";
 			next;
 		}
 		set .@i, (SAG_SK/10) - 1;
 		setarray .@ReqItem[0],990,993,992,991;
-		setarray .@ReqItem$[0],"Red Bloods","Green Lives","Wind of Verdure","Crystal Blues";
+		setarray .@ReqItem$[0],"Red_Blood","Green_Live","Wind_Of_Verdure","Crystal_Blue";
 		setarray .@Skill[0],1018,1017,1019,1008;
 		setarray .@Skill$[0],"Fire","Earth","Wind","Water";
 		if (countitem(.@ReqItem[.@i]) < 20 || countitem(1089) < 1 || countitem(1088) < 1) {
@@ -409,8 +407,8 @@ yuno_in03,176,24,3	script	Mischna	755,{
 			next;
 			mes "[Mishuna]";
 			mes "^ff000020 "+.@ReqItem$[.@i]+"^000000,";
-			mes "^ff00001 Payon Solution^000000 e";
-			mes "^ff00001 Morocc Soluzione^000000. Per favore";
+			mes "^ff00001 Payon_Potion^000000 e";
+			mes "^ff00001 Morocc_Potion^000000. Per favore";
 			mes "non dimenticare e avere il";
 			mes "materiali pronti per il prossimo";
 			mes "quando mi vedi, va bene?";
@@ -428,7 +426,7 @@ yuno_in03,176,24,3	script	Mischna	755,{
 		mes "Ricorda che devi";
 		mes "usa un convertitore elementale per";
 		mes "assegna questa abilità e che abbia un tasso di successo, similmente al";
-		mes "Creazione Convertitore Elementale";
+		mes "Elemental Converter Creation";
 		mes "abilità. Quindi sii consapevole di questo.";
 		next;
 		mes "[Mishuna]";
@@ -453,6 +451,7 @@ yuno_in03,176,24,3	script	Mischna	755,{
 		delitem 1088,1; // Morocc Potion
 		set SAG_SK,100;
 		skill .@Skill[.@i],1,0;
+		completequest 97125;
 		next;
 		mes "[Mishuna]";
 		mes strcharinfo(0)+"...";

@@ -63,6 +63,7 @@ prt_in,85,99,3	script	Knight#kabuto	734,{
 			mes "Per ora, sarebbe meglio che tu pratichi questa abilità da solo.";
 			set KNGT_SK,10;
 			skill "KN_CHARGEATK",1,SKILL_PERM;
+			completequest 97111;
 			next;
 			mes "[Essofeit]";
 			mes "Buona fortuna per il tuo";
@@ -113,6 +114,7 @@ prt_in,85,99,3	script	Knight#kabuto	734,{
 			mes "Per ora, sarebbe meglio che tu pratichi questa abilità da solo.";
 			set KNGT_SK,9;
 			skill "KN_CHARGEATK",1,SKILL_PERM;
+			completequest 97111;
 			next;
 			mes "[Essofeit]";
 			mes "Spero che tu faccia bene";
@@ -124,6 +126,8 @@ prt_in,85,99,3	script	Knight#kabuto	734,{
 			close;
 		}
 		if (KNGT_SK == 7 && countitem(530) > 4 && countitem(748) > 2) {
+			if (checkquest(97111) == -1)
+				setquest 97111;
 			mes "[Essofeit]";
 			mes "Il concetto di onore";
 			mes "sembra essere perso su oggi's";
@@ -135,12 +139,11 @@ prt_in,85,99,3	script	Knight#kabuto	734,{
 			mes "[Essofeit]";
 			mes "Ai miei tempi, Cavalieri";
 			mes "erano abbastanza forti per ottenere";
-			mes "almeno 5 bastoncini di zucchero e";
-			mes "Tre rose senza appassire attraverso";
+			mes "almeno 5 Candy_Striper e 3 Witherless_Rose";
 			mes "cacciare da soli! Ma Cavalieri";
 			mes "questi giorni sono diventati troppo delicati...";
 			next;
-			if (select("Dagli bastoncini di zucchero e rose senza appassire:Annulla") == 1) {
+			if (select("Consegna 5 Candy_Striper e 3 Witherless_Rose:Annulla") == 1) {
 				mes "["+ strcharinfo(0) +"]";
 				mes "Ci sono ancora cavalieri";
 				mes "là fuori chi crede in";
@@ -231,6 +234,8 @@ prt_in,85,99,3	script	Knight#kabuto	734,{
 			mes "nemici... È tutto nel passato.";
 			next;
 			set KNGT_SK,7;
+			if (checkquest(97111) == -1)
+				setquest 97111;
 			mes "[Essofeit]";
 			mes "Forse è meglio che";
 			mes "Dimentico tutto del mio vecchio";

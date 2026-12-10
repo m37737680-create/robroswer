@@ -17,6 +17,8 @@
 
 alberta,83,96,5	script	Necko	98,7,7,{
 	if (BaseClass == Job_Merchant) {
+		if (getskilllv("MC_LOUD") == 0 && (JobLevel >= 15 || BaseJob == Job_Blacksmith || BaseJob == Job_Alchemist) && checkquest(97113) == -1)
+			setquest 97113;
 		if (getskilllv("MC_LOUD") == 1) {
 			mes "[Necko]";
 			mes "Mi dispiace. Il negozio di Necko è...";
@@ -80,6 +82,7 @@ alberta,83,96,5	script	Necko	98,7,7,{
 				delitem 532,1; //Banana_Juice
 				delitem 921,50; //Mushroom_Spore
 				skill "MC_LOUD",1,SKILL_PERM;
+				completequest 97113;
 				mes "[Necko]";
 				mes "Hai imparato Crazy Uproar!!";
 				mes "Urla quanto vuoi!";
@@ -157,8 +160,8 @@ alberta,83,96,5	script	Necko	98,7,7,{
 		mes "Ci sono alcune cose da fare per farlo.";
 		next;
 		mes "[Necko]";
-		mes "7 Perle, 1 bottiglia di Succo di Banana,";
-		mes "e 50 spore di fungo!";
+		mes "7 Scarlet_Jewel, 1 Banana_Juice,";
+		mes "e 50 Mushroom_Spore!";
 		mes "Allora ti brucerò le corde vocali!";
 		next;
 		mes "[Necko]";
@@ -181,6 +184,8 @@ OnTouch_:
 
 alberta,119,221,6	script	Charlron	107,{
 	if (BaseClass == Job_Merchant) {
+		if (getskilllv("MC_CHANGECART") == 0 && (JobLevel >= 30 || BaseJob == Job_Blacksmith || BaseJob == Job_Alchemist) && checkquest(97114) == -1)
+			setquest 97114;
 		if (getskilllv("MC_CHANGECART") == 1) {
 			mes "[Charlron]";
 			mes "Mmm? Mi stavo chiedendo chi stava facendo tutto";
@@ -224,6 +229,7 @@ alberta,119,221,6	script	Charlron	107,{
 					delitem 998,10; //Iron
 					delitem 919,20; //Animal's_Skin
 					skill "MC_CHANGECART",1,SKILL_PERM;
+					completequest 97114;
 					mes "[Charlron]";
 					mes "Congratulazioni.";
 					mes "Puoi scegliere un carrello";
@@ -251,9 +257,9 @@ alberta,119,221,6	script	Charlron	107,{
 				mes "alcuni materiali da usare.";
 				next;
 				mes "[Charlron]";
-				mes "50 Trunks.";
-				mes "10 Ferro.";
-				mes "20 Pelli di Animale.";
+				mes "50 Wooden_Block.";
+				mes "10 Iron.";
+				mes "20 Animal's_Skin.";
 				mes "Ho bisogno almeno di queste cose";
 				mes "per cambiare il tuo carrello.";
 				next;
@@ -266,7 +272,7 @@ alberta,119,221,6	script	Charlron	107,{
 				mes "Oh no, non sai niente?";
 				mes "Un nuovo modo per sfoggiare l'ego di un mercante!";
 				mes "Un'espressione di un cervello eccellente!";
-				mes "Cambiare Carrello è una abilità che";
+				mes "Change Cart è una skill che";
 				mes "fa risaltare un mercante!";
 				next;
 				mes "[Charlron]";
@@ -275,7 +281,7 @@ alberta,119,221,6	script	Charlron	107,{
 				mes "livello con solo 40 SP!";
 				next;
 				mes "[Charlron]";
-				mes "È Cambia Carrello!";
+				mes "È Change Cart!";
 				mes "Una competenza di base per ogni mercante.";
 				mes "Ti insegnerò come fare";
 				mes "uno così guarda attentamente, e";
@@ -285,9 +291,9 @@ alberta,119,221,6	script	Charlron	107,{
 				mes "[Charlron]";
 				mes "Ma, dato che è la prima volta";
 				mes "devi preparare dei materiali.";
-				mes "50 Trunks!";
-				mes "10 Ferro!";
-				mes "20 pelli di animali!";
+				mes "50 Wooden_Block!";
+				mes "10 Iron!";
+				mes "20 Animal's_Skin!";
 				mes "portami questi per favore!";
 				next;
 				mes "[Charlron]";
@@ -334,6 +340,8 @@ alberta,119,221,6	script	Charlron	107,{
 
 -	script	::Gershaun_alberta	-1,{
 	if (BaseClass == Job_Merchant) {
+		if (getskilllv("MC_CARTREVOLUTION") == 0 && (JobLevel >= 35 || BaseJob == Job_Blacksmith || BaseJob == Job_Alchemist) && checkquest(97115) == -1)
+			setquest 97115;
 		if (getskilllv("MC_CARTREVOLUTION") == 1) {
 			mes "[Gershaun]";
 			mes "Oh, tanto tempo che non ci vediamo!";
@@ -354,7 +362,7 @@ alberta,119,221,6	script	Charlron	107,{
 			mes "per un commerciante. Devi essere";
 			mes "molto bene un portare cose!?";
 			mes "Mmh dovresti essere in grado di imparare";
-			mes "Rivoluzione del carrello!";
+			mes "Cart Revolution!";
 			next;
 			switch (select("Ehi~ è per questo che sono venuto/a.:Cos'è questo?")) {
 			case 1:
@@ -364,7 +372,7 @@ alberta,119,221,6	script	Charlron	107,{
 						mes "[Gershaun]";
 						mes "Hoho!";
 						mes "Ho capito! Ti insegnerò";
-						mes "Rivoluzione del carrello!";
+						mes "Cart Revolution!";
 						next;
 						mes "[Gershaun]";
 						mes "Che bella giornata!";
@@ -377,6 +385,7 @@ alberta,119,221,6	script	Charlron	107,{
 						delitem 601,20; //Wing_Of_Fly
 						delitem 962,5; //Tentacle
 						skill "MC_CARTREVOLUTION",1,SKILL_PERM;
+						completequest 97115;
 						mes "Ora puoi usare Cart Revolution";
 						mes "Mi aspetto che tu faccia mercanti";
 						mes "famoso usando questo incredibile";
@@ -399,22 +408,22 @@ alberta,119,221,6	script	Charlron	107,{
 						mes "Mmh?";
 						mes "Non sei ancora partito/a?";
 						mes "Ah! Sei ancora attaccato";
-						mes "verso il Carrello Rivoluzione!";
+						mes "verso Cart Revolution!";
 						mes "Va bene allora. Considerando che hai portato";
 						mes "Il succo di banana, ti insegnerò.";
 						next;
 						mes "[Gershaun]";
 						mes "Non è difficile insegnarti";
-						mes "Rivoluzione del carrello, ma ho bisogno che tu ti prepari";
+						mes "Cart Revolution, ma ho bisogno che tu ti prepari";
 						mes "i materiali per modificare il tuo carrello.";
 						mes "Gli articoli di cui ho bisogno sono...";
 						next;
 						mes "[Gershaun]";
-						mes "Prima ho bisogno di 20 Ferri per fare il carrello";
-						mes "durevole. Poi 30 Sticky Mucus per assorbire";
+						mes "Prima ho bisogno di 20 Iron per fare il carrello";
+						mes "durevole. Poi 30 Sticky_Mucus per assorbire";
 						mes "lo shock.";
-						mes "E circa 20 Ali di Volo e 5 Tentacoli?";
-						mes "E due bottiglie di succo d'uva per me!";
+						mes "E circa 20 Wing_Of_Fly e 5 Tentacle?";
+						mes "E 2 Grape_Juice per me!";
 						next;
 						mes "[Gershaun]";
 						mes "Porta solo quelli.";
@@ -436,7 +445,7 @@ alberta,119,221,6	script	Charlron	107,{
 						mes "[Gershaun]";
 						mes "Mmh, è buono!";
 						mes "Ottimo! Ti insegnerò";
-						mes "Rivoluzione del Carrello!";
+						mes "Cart Revolution!";
 						next;
 						mes "[Gershaun]";
 						mes "Che bella giornata!";
@@ -449,6 +458,7 @@ alberta,119,221,6	script	Charlron	107,{
 						delitem 601,15; //Wing_Of_Fly
 						delitem 962,5; //Tentacle
 						skill "MC_CARTREVOLUTION",1,SKILL_PERM;
+						completequest 97115;
 						mes "Ora puoi usare Cart Revolution";
 						mes "Mi aspetto che tu faccia mercanti";
 						mes "famoso usando il suo incredibile";
@@ -471,21 +481,21 @@ alberta,119,221,6	script	Charlron	107,{
 						mes "Mmh?";
 						mes "Non sei ancora partito/a?";
 						mes "Ah! Sei ancora attaccato";
-						mes "verso il Carrello Rivoluzione!";
+						mes "verso Cart Revolution!";
 						mes "Va bene allora. Considerando che hai portato";
 						mes "il succo di banana, ti insegnerò.";
 						next;
 						mes "[Gershaun]";
 						mes "Non è difficile insegnarti";
-						mes "Rivoluzione del carrello, ma ho bisogno che tu ti prepari";
+						mes "Cart Revolution, ma ho bisogno che tu ti prepari";
 						mes "i materiali per modificare il tuo carrello.";
 						mes "Gli articoli di cui ho bisogno sono...";
 						next;
 						mes "[Gershaun]";
-						mes "Prima ho bisogno di 20 Ferri per fare il carrello";
+						mes "Prima ho bisogno di 20 Iron per fare il carrello";
 						mes "durevole. Poi 30 Sticky Mucus per assorbire";
 						mes "lo shock.";
-						mes "E circa 20 Ali di Volo e 5 Tentacoli?";
+						mes "E circa 20 Wing_Of_Fly e 5 Tentacle?";
 						mes "E due bottiglie di succo d'uva per me!";
 						next;
 						mes "[Gershaun]";
@@ -501,7 +511,7 @@ alberta,119,221,6	script	Charlron	107,{
 					mes "Mmm!";
 					mes "Nulla è gratis oggi!";
 					mes "Che ne dici di provare ad iniziare una conversazione";
-					mes "offrendo una bottiglia di Succo di Banana o qualcosa del genere?";
+					mes "offrendo una bottiglia di Banana_Juice o qualcosa del genere?";
 					close;
 				}
 				if (.@care_random == 3) {
@@ -509,7 +519,7 @@ alberta,119,221,6	script	Charlron	107,{
 						mes "[Gershaun]";
 						mes "Mmh, è buono!";
 						mes "Ottimo! Ti insegnerò";
-						mes "Rivoluzione del Carrello!";
+						mes "Cart Revolution!";
 						next;
 						mes "[Gershaun]";
 						mes "Che bella giornata!";
@@ -522,6 +532,7 @@ alberta,119,221,6	script	Charlron	107,{
 						delitem 601,23; //Wing_Of_Fly
 						delitem 962,6; //Tentacle
 						skill "MC_CARTREVOLUTION",1,SKILL_PERM;
+						completequest 97115;
 						mes "Ora puoi usare Cart Revolution";
 						mes "Mi aspetto che tu faccia mercanti";
 						mes "famoso usando il suo incredibile";
@@ -544,21 +555,21 @@ alberta,119,221,6	script	Charlron	107,{
 						mes "Mmh?";
 						mes "Non sei ancora partito/a?";
 						mes "Ah! Sei ancora attaccato";
-						mes "verso il Carrello Rivoluzione!";
+						mes "verso Cart Revolution!";
 						mes "Va bene allora. Considerando che hai portato";
 						mes "il succo di banana, ti insegnerò.";
 						next;
 						mes "[Gershaun]";
 						mes "Non è difficile insegnarti";
-						mes "Rivoluzione del carrello, ma ho bisogno che tu ti prepari";
+						mes "Cart Revolution, ma ho bisogno che tu ti prepari";
 						mes "i materiali per modificare il tuo carrello.";
 						mes "Gli articoli di cui ho bisogno sono...";
 						next;
 						mes "[Gershaun]";
-						mes "Prima ho bisogno di 20 Ferri per fare il carrello";
+						mes "Prima ho bisogno di 20 Iron per fare il carrello";
 						mes "durevole. Poi 30 Sticky Mucus per assorbire";
 						mes "lo shock.";
-						mes "E circa 20 Ali di Volo e 5 Tentacoli?";
+						mes "E circa 20 Wing_Of_Fly e 5 Tentacle?";
 						mes "E due bottiglie di succo d'uva per me!";
 						next;
 						mes "[Gershaun]";
@@ -579,7 +590,7 @@ alberta,119,221,6	script	Charlron	107,{
 			case 2:
 				mes "[Gershaun]";
 				mes "... non sembri sapere";
-				mes "sulla Rivoluzione del Carrello.";
+				mes "su Cart Revolution.";
 				mes "Ok, ti racconterò una storia";
 				mes "Non l'ho mai detto a nessuno prima.";
 				mes "Ascolta attentamente.";
@@ -615,7 +626,7 @@ alberta,119,221,6	script	Charlron	107,{
 				mes "attacca con i carretti!";
 				next;
 				mes "[Gershaun]";
-				mes "Rivoluzione del carrello!";
+				mes "Cart Revolution!";
 				mes "È la nuova abilità d'attacco che ho sviluppato.";
 				mes "Usando 12 SP sollevi il tuo carrello";
 				mes "colpire il tuo avversario..";
@@ -626,7 +637,7 @@ alberta,119,221,6	script	Charlron	107,{
 				mes "più forte puoi attaccare! Con un colpo,";
 				mes "il tuo avversario sarà ferito e";
 				mes "costretto a ritirarsi!";
-				mes "Questa è la Rivoluzione del Carrello!";
+				mes "Questa è Cart Revolution!";
 				close;
 			}
 		}
@@ -674,7 +685,7 @@ alberta,119,221,6	script	Charlron	107,{
 			mes "attacca con i carretti!";
 			next;
 			mes "[Gershaun]";
-			mes "Rivoluzione del carrello!";
+			mes "Cart Revolution!";
 			mes "È la nuova abilità d'attacco che ho sviluppato.";
 			mes "Usando 12 SP sollevi il tuo carrello";
 			mes "colpire il tuo avversario..";

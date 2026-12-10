@@ -58,10 +58,8 @@ geffen_in,151,119,4	script	Great Wizard	64,{
 		mes "essere utilizzati durante il processo.";
 		next;
 		mes "[BLIZZARDRISS]";
-		mes "tre ^3355FFGlass_Bead^000000 ";
-		mes "un ^3355FFCrystal Jewel^000000 da 1 carato.";
-		mes "cinque ^3355FFShell^000000 ";
-		mes "un guscio solido ^3355FFSolid Shell^000000 ";
+		mes "3 ^3355FFGlass_Bead^000000, 1 ^3355FFCrystal_Jewel^000000,";
+		mes "5 ^3355FFShell^000000 e 1 ^3355FFSolid_Shell^000000.";
 		mes "Portami questi articoli.";
 		mes "puoi trovare maggiori informazioni su dove trovarli sul sito";
 		mes "nella sezione item database scrivere il nome dell'oggetto";
@@ -101,6 +99,8 @@ geffen_in,151,119,4	script	Great Wizard	64,{
 			mes "Non ho più nulla da insegnarti...";
 			close;
 		}
+		if (checkquest(97106) == -1)
+			setquest 97106;
 		if ((countitem(746) > 2) && (countitem(730) > 0) && (countitem(935) > 4) && (countitem(943) > 0) && (JobLevel > 34 || (BaseJob == Job_Wizard || BaseJob == Job_Sage)) && (BaseClass == Job_Mage)) {
 			mes "[BLIZZARDRISS]";
 			mes "Ok, ho ricevuto la Sua richiesta.";
@@ -128,6 +128,7 @@ geffen_in,151,119,4	script	Great Wizard	64,{
 			delitem 935,5; //Shell
 			delitem 943,1; //Solid_Shell
 			skill "MG_ENERGYCOAT",1,SKILL_PERM;
+			completequest 97106;
 			mes "[BLIZZARDRISS]";
 			mes ". . . . .";
 			mes "È fatto. . .";

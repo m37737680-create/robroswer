@@ -37,7 +37,7 @@ prt_in,234,133,4	script	Nami	66,{
 					next;
 					mes "[Nami]";
 					mes "Lasciami spiegarti riguardo a";
-					mes "questa abilità che sto usando, ^3355FF' Primo Soccorso '^000000 ";
+					mes "questa abilità che sto usando, ^3355FF' First Aid '^000000 ";
 					mes "Non richiede nulla di speciale";
 					mes "attrezzature o articoli";
 					mes "Usando solo vecchi tessuti, pozioni invendute,";
@@ -52,19 +52,19 @@ prt_in,234,133,4	script	Nami	66,{
 					mes "non ci vuole molto per imparare. . .";
 					next;
 					mes "[Nami]";
-					mes "Il primo soccorso richiede";
+					mes "First Aid richiede";
 					mes "alcuni piccoli preparativi. . .";
 					mes "Alcuni articoli semplici che dovresti tenere a portata di mano sono";
-					mes "^3355FF' 3 Erba Rossa '^000000 ";
-					mes "^3355FF' 3 Trifoglio '^000000 ";
-					mes "^3355FF' 1 Garze sterilizzate '^000000 ";
+					mes "^3355FF' 3 Red_Herb '^000000 ";
+					mes "^3355FF' 3 Clover '^000000 ";
+					mes "^3355FF' 1 Bandage '^000000 ";
 					next;
 					mes "[Nami]";
 					mes "Puoi trovare questi articoli essendo";
 					mes "trasportato da mostri vicini o";
 					mes "anche comprarli da un mercante.";
 					mes "Non dovrebbe essere difficile preparare";
-					mes "questi articoli per le tue abilità di primo soccorso.";
+					mes "questi articoli per la skill First Aid.";
 					next;
 					mes "[Nami]";
 					mes "L'unico oggetto che devi portare";
@@ -79,22 +79,24 @@ prt_in,234,133,4	script	Nami	66,{
 					mes "Sarò felice di insegnarti questa abilità.";
 					mes "Beh, attenderò il tuo ritorno.";
 					set skill_nov,1;
+					if (checkquest(97101) == -1)
+						setquest 97101;
 					close;
 				case 1:
 					mes "[Nami]";
-					mes "Il primo soccorso richiede";
+					mes "First Aid richiede";
 					mes "alcuni piccoli preparativi. . .";
 					mes "Alcuni articoli semplici che dovresti tenere a portata di mano sono";
-					mes "^3355FF' 3 Erba Rossa '^000000 ";
-					mes "^3355FF' 3 Trifoglio '^000000 ";
-					mes "^3355FF' 1 Garze sterilizzate '^000000 ";
+					mes "^3355FF' 3 Red_Herb '^000000 ";
+					mes "^3355FF' 3 Clover '^000000 ";
+					mes "^3355FF' 1 Bandage '^000000 ";
 					next;
 					mes "[Nami]";
 					mes "Puoi trovare questi articoli essendo";
 					mes "trasportato da mostri vicini o";
 					mes "anche comprarli da un mercante.";
 					mes "Non dovrebbe essere difficile preparare";
-					mes "questi articoli per le tue abilità di primo soccorso.";
+					mes "questi articoli per la skill First Aid.";
 					next;
 					mes "[Nami]";
 					mes "L'unico oggetto che devi portare";
@@ -118,10 +120,10 @@ prt_in,234,133,4	script	Nami	66,{
 						next;
 						mes "[Nami]";
 						mes "Bene, iniziamo il nostro addestramento.";
-						mes "Quando si utilizza la competenza di primo soccorso";
+						mes "Quando si utilizza la skill First Aid";
 						mes "userà circa 3 SP e convertirà";
 						mes "questa energia in circa 5 CV.";
-						mes "Questo è fatto con la tua abilità di primo soccorso";
+						mes "Questo è fatto con la skill First Aid";
 						mes "e forniture.";
 						next;
 						mes "[Nami]";
@@ -139,6 +141,7 @@ prt_in,234,133,4	script	Nami	66,{
 						next;
 						skill "NV_FIRSTAID",1,SKILL_PERM;
 						set skill_nov,3;
+						completequest 97101;
 						mes "[Nami]";
 						mes "Sì sì, è giusto!";
 						mes "Ora che hai questo";
@@ -148,12 +151,12 @@ prt_in,234,133,4	script	Nami	66,{
 						close;
 					}
 					mes "[Nami]";
-					mes "Il primo soccorso richiede";
+					mes "First Aid richiede";
 					mes "alcuni piccoli preparativi. . .";
 					mes "Alcuni articoli semplici che dovresti tenere a portata di mano sono";
 					mes "^3355FF' 3 Red_Herb '^000000 ";
-					mes "^3355FF' 3 Trifoglio '^000000 ";
-					mes "^3355FF' 1 Garze sterilizzate '^000000 ";
+					mes "^3355FF' 3 Clover '^000000 ";
+					mes "^3355FF' 1 Bandage '^000000 ";
 					close;
 				}
 			}
@@ -265,7 +268,7 @@ prt_in,73,87,4	script	Chivalry Member	65,{
 			mes "[Bulma]";
 			mes "Entro 10 minuti, devi";
 			mes "andare al secondo piano del Castello di Prontera";
-			mes "Ala est. ^3355FF' Nuovo Tag '^000000' è";
+			mes "Ala est. ^3355FF' Novice_Nametag '^000000' è";
 			mes "l'oggetto che stai cercando. ! . .";
 			next;
 			mes "^3355FF- *Gulp* (Hai ingoiato la pillola) -^000000";
@@ -285,6 +288,8 @@ prt_in,73,87,4	script	Chivalry Member	65,{
 			mes "Ora VIA! VIA! VIA!";
 			mes "Corri ~~~~~!!!!";
 			set skill_nov, 4;
+			if (checkquest(97128) == -1)
+				setquest 97128;
 			close;
 		case 4:
 			mes "[Bulma]";
@@ -310,11 +315,12 @@ prt_in,73,87,4	script	Chivalry Member	65,{
 				mes "[Bulma]";
 				mes "Ora, se ti senti mai minacciato,";
 				mes "usa questa abilità come ritieni opportuno.";
-				mes " Giocare morto ";
+				mes " Trick Dead ";
 				mes "Ciao ciao, ci vediamo! ! !";
 				set skill_nov,6;
 				delitem 7039,1; //Novice_Nametag
 				skill "NV_TRICKDEAD",1,SKILL_PERM;
+				completequest 97128;
 				close;
 			}
 			mes "[Bulma]";
@@ -409,7 +415,7 @@ prt_castle,175,146,4	script	Nursing Instructor	50,{
 			mes "Lord del Terrore";
 			mes "ma sono troppo stanco oggi per";
 			mes "ti dare problemi. . .";
-			mes "Se un giorno diventi esperto di medicina e primo soccorso,";
+			mes "Se un giorno diventi esperto di medicina e First Aid,";
 			mes "considerare di unirsi alla nostra clinica.";
 			mes "Ora non prendere queste bende e poi";
 			mes "vai e fatti uccidere, stai attento.";
@@ -438,11 +444,11 @@ prt_castle,175,146,4	script	Nursing Instructor	50,{
 				mes "Lord del Terrore";
 				mes "Capisco. . . .";
 				mes ". . . . . cosa ?";
-				mes "Vuoi avere un bendaggio per imparare il primo soccorso?";
+				mes "Vuoi ottenere un Novice_Nametag per imparare Trick Dead?";
 				mes " *Arhg* Ecco, prendilo!";
 				mes "-woosh - *se ne va correndo*";
 				next;
-				mes "^3355FF- Ho ottenuto 1 tag per principiante -^000000";
+				mes "^3355FF- Hai ottenuto 1 Novice_Nametag -^000000";
 				set skill_nov,5;
 				getitem 7039,1; //Novice_Nametag
 				close;

@@ -39,6 +39,8 @@ alberta,47,37,5	script	Cart Remodel Expert	4_M_REPAIR,{
 				mes "Perché vuoi imparare la decorazione di carretti? Non disturbarmi!";
 				close;
 			}
+			if (checkquest(97116) == -1)
+				setquest 97116;
 			if (countitem(6606) == 0) {
 				mes "[Jason]";
 				mes "È difficile imparare la Decorazione del Carretto.";
@@ -80,6 +82,7 @@ alberta,47,37,5	script	Cart Remodel Expert	4_M_REPAIR,{
 			delitem 6606,1;	// P_Cart_C
 			cart_remodel = 1;
 			skill "MC_CARTDECORATE",1,SKILL_PERM;
+			completequest 97116;
 			close;
 		case 3:
 			close;
@@ -106,7 +109,9 @@ alberta,47,37,5	script	Cart Remodel Expert	4_M_REPAIR,{
 			mes "Puoi tornare quando vuoi.";
 			close;
 		}
-		if (countitem(6606) < 0) {
+		if (checkquest(97116) == -1)
+			setquest 97116;
+		if (countitem(6606) < 1) {
 			mes "[Jason]";
 			mes "Non hai nessun coupon per il rimodellamento di Cute Cart?";
 			close;
@@ -127,6 +132,7 @@ alberta,47,37,5	script	Cart Remodel Expert	4_M_REPAIR,{
 		delitem 6606,1;	// P_Cart_C
 		cart_remodel++;
 		skill "MC_CARTDECORATE", cart_remodel ,SKILL_PERM;
+		completequest 97116;
 		close;
 	case 2:
 		mes "[Jason]";

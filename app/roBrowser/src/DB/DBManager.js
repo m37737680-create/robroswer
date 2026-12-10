@@ -495,6 +495,8 @@ class DB {
 		}
 		DB.loadLegacyItemTables(onLoad);
 		// TODO: load these load files by PACKETVER
+		loadTable('data/questid2display.txt', '#', 6, parseQuestEntry, onLoad(), true);
+
 		if (Configs.get('loadLua')) {
 			// Item
 			let iteminfoNames = [];
@@ -679,23 +681,6 @@ class DB {
 				loadAttendanceFile('System/CheckAttendance.lub', null, onLoad());
 			}
 
-			// Quest
-			const onQuestEnd = onLoad();
-			tryLoadLuaAliases(
-				loadQuestInfo,
-				[
-					'System/OngoingQuestInfoList_True.lub',
-					'System/OngoingQuestInfoList_True.lua',
-					'System/OngoingQuestInfoList.lub',
-					'System/OngoingQuestInfoList.lua'
-				],
-				null,
-				() => {
-				// this is not official, its a translation file
-				loadQuestInfo('SystemEN/OngoingQuests.lub', null, onQuestEnd);
-				}
-			);
-
 			// TODO: System/RecommendedQuests.lub
 
 			// Achievements
@@ -732,8 +717,6 @@ class DB {
 			// TODO: data/skilltreeview.txt	- Replaces DB/Skills/SkillTreeView.js
 			// TODO: data/leveluseskillspamount.txt	- Replaces DB/Skills/SkillInfo.js -> SkillInfo.SpAmount
 
-			// Quest
-			loadTable('data/questid2display.txt', '#', 6, parseQuestEntry, onLoad(), true);
 		}
 
 		// Navigation tables are required by the Navigation UI even when optional Lua DB loading is disabled.
