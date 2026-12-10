@@ -19,6 +19,7 @@
 
 -	script	::KnightDeThomas	98,4,4,{
 	if ((BaseClass == Job_Swordman) && (JobLevel >= 35 || (BaseJob == Job_Knight || BaseJob == Job_Crusader))) {
+		if (isbegin_quest(97209) == 1) completequest 97209;
 		if (getskilllv("SM_MOVINGRECOVERY") == 0 && checkquest(97108) == -1)
 			setquest 97108;
 		if (getskilllv("SM_MOVINGRECOVERY") == 1) {
@@ -175,6 +176,7 @@ prt_in,75,88,5	script	Leon Von Frich	85,3,3,{
 			close;
 		}
 		else if ((countitem(1752) > 9) && (countitem(1751) > 9) && (countitem(532) > 0) && (countitem(962) > 29) && (countitem(526) > 4)) {
+			if (isbegin_quest(97210) == 1) completequest 97210;
 			if (checkquest(97109) == -1)
 				setquest 97109;
 			mes "[Leon]";
@@ -220,6 +222,7 @@ prt_in,75,88,5	script	Leon Von Frich	85,3,3,{
 		}
 		mes "[Leon]";
 		mes "Oh! Un giovane e forte spadaccino!";
+		if (isbegin_quest(97210) == 1) completequest 97210;
 		if (checkquest(97109) == -1)
 			setquest 97109;
 		next;
@@ -331,6 +334,7 @@ OnTouch_:
 
 prt_in,94,57,3	script	Juan	85,4,4,{
 	if (BaseClass == Job_Swordman) {
+		if (isbegin_quest(97211) == 1) completequest 97211;
 		if ((JobLevel >= 30 || BaseJob == Job_Knight || BaseJob == Job_Crusader) && getskilllv("SM_AUTOBERSERK") == 0 && checkquest(97110) == -1)
 			setquest 97110;
 		if (getskilllv("SM_AUTOBERSERK") == 1) {
