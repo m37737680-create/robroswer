@@ -10,6 +10,8 @@
 
 // Starter
 izlude,173,210,3	script	Black Shadow#fgtg01	4_CENERE,5,5,{
+	if (isbegin_quest(97217) == 1)
+		completequest 97217;
 	if (isbegin_quest(14688) == 0 && BaseLevel < 31) {
 		mes "Ombra Nera";
 		mes "Portami via! Devi assumerti la responsabilità per avermi fatto contatto visivo!";
@@ -88,6 +90,7 @@ OnTouch:
 	end;
 
 OnInit:
+	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(97217) == 1" );
 	questinfo( QTYPE_QUEST, QMARK_YELLOW, "isbegin_quest(14688) == 0 && BaseLevel < 31" );
 	cloakonnpc();
 	end;
