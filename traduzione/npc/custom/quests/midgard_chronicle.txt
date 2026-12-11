@@ -1,0 +1,312 @@
+// Route references: official quest NPCs in npc/quests, npc/re/quests, and npc/re/custom.
+// The original quest's final NPC grants a return token to advance the route.
+
+prontera,160,190,4	script	Cronista di Midgard	4_M_SAGE_A,{
+	setarray .@route[0],
+	97301,97321,97302,97322,97303,97323,97304,97324,97305,97306,
+	97307,97326,97327,97328,97329,97330,97331,97308,97332,97333,
+	97334,97309,97335,97310,97336,97337,97338,97311,97312,97339,
+	97313,97314,97340,97315,97341,97316,97342,97325,97317,
+	97343,97318,97344,97319;
+	.@route_count = getarraysize(.@route);
+
+	if (MidgardChronicleStage > 0 && MidgardChronicleStage <= 20 && MidgardChronicleRouteVersion < 2) {
+		if (MidgardChronicleStep > 0) {
+			if (MidgardChronicleStep <= 3)
+				set MidgardChronicleStep,1;
+			else
+				set MidgardChronicleStep,MidgardChronicleStep - 2;
+		}
+		if (isbegin_quest(97300) == 1)
+			completequest 97300;
+		if (isbegin_quest(97320) == 1)
+			completequest 97320;
+		set MidgardChronicleRouteVersion,2;
+	}
+
+	if (MidgardChronicleStage > 0 && MidgardChronicleStage <= 20 && MidgardChronicleRouteVersion < 3) {
+		if (MidgardChronicleStep == 34) {
+			if (isbegin_quest(97498) == 1)
+				completequest 97498;
+		} else if (MidgardChronicleStep > 34) {
+			set MidgardChronicleStep,MidgardChronicleStep - 1;
+		}
+		if (isbegin_quest(97345) > 0)
+			erasequest 97345;
+		set MidgardChronicleRouteVersion,3;
+	}
+
+	if (MidgardChronicleStage == 0) {
+		if (isbegin_quest(97499) != 1) {
+			mes "[Cronista di Midgard]";
+			mes "Per iniziare la Cronaca, parla con la Receptionista dell'Accademia oppure completa la missione finale della storia di Lasagna se sei Summoner.";
+			close;
+		}
+
+		completequest 97499;
+		set MidgardChronicleStage,1;
+		set MidgardChronicleStep,1;
+		set MidgardChronicleRouteVersion,3;
+		setquest .@route[0];
+	}
+
+	if (MidgardChronicleStage > 20) {
+		mes "[Cronista di Midgard]";
+		mes "Hai completato tutti i capitoli della Cronaca. Le missioni secondarie restano disponibili presso i loro NPC originali.";
+		close;
+	}
+
+	if (MidgardChronicleStep == 0) {
+		switch (MidgardChronicleStage) {
+		case 1: set MidgardChronicleStep,1; break;
+		case 2: set MidgardChronicleStep,1; break;
+		case 3: set MidgardChronicleStep,3; break;
+		case 4: set MidgardChronicleStep,5; break;
+		case 5: set MidgardChronicleStep,7; break;
+		case 6: set MidgardChronicleStep,9; break;
+		case 7: set MidgardChronicleStep,10; break;
+		case 8: set MidgardChronicleStep,11; break;
+		case 9: set MidgardChronicleStep,18; break;
+		case 10: set MidgardChronicleStep,22; break;
+		case 11: set MidgardChronicleStep,24; break;
+		case 12: set MidgardChronicleStep,28; break;
+		case 13: set MidgardChronicleStep,29; break;
+		case 14: set MidgardChronicleStep,31; break;
+		case 15: set MidgardChronicleStep,32; break;
+		case 16: set MidgardChronicleStep,34; break;
+		case 17: set MidgardChronicleStep,36; break;
+		case 18: set MidgardChronicleStep,39; break;
+		case 19: set MidgardChronicleStep,41; break;
+		case 20: set MidgardChronicleStep,43; break;
+		default:
+			mes "[Cronista di Midgard]";
+			mes "Non riesco a riconoscere il tuo punto di avanzamento. Conserva il personaggio e contatta un GM.";
+			close;
+		}
+		set MidgardChronicleStage,1;
+		set MidgardChronicleRouteVersion,3;
+	}
+
+	if (MidgardChronicleStep < 1 || MidgardChronicleStep > .@route_count) {
+		mes "[Cronista di Midgard]";
+		mes "Il tuo punto di avanzamento non e' valido. Conserva il personaggio e contatta un GM.";
+		close;
+	}
+
+	.@advanced = 0;
+	if (isbegin_quest(97498) == 1) {
+		completequest 97498;
+		.@quest_id = .@route[MidgardChronicleStep - 1];
+		if (isbegin_quest(.@quest_id) == 1)
+			completequest .@quest_id;
+		if (MidgardChronicleStep < .@route_count) {
+			set MidgardChronicleStep,MidgardChronicleStep + 1;
+			.@next_id = .@route[MidgardChronicleStep - 1];
+			if (isbegin_quest(.@next_id) != 1)
+				setquest .@next_id;
+			.@advanced = 1;
+		} else {
+			set MidgardChronicleStep,44;
+			set MidgardChronicleStage,21;
+			mes "[Cronista di Midgard]";
+			mes "La Cronaca principale e' completa. Grazie per aver seguito le storie di Midgard.";
+			close;
+		}
+	}
+
+	.@quest_id = .@route[MidgardChronicleStep - 1];
+	if (isbegin_quest(.@quest_id) != 1)
+		setquest .@quest_id;
+
+	// The first two legacy guide cases were removed from the route.
+	switch (MidgardChronicleStep + 2) {
+	case 3:
+		mes "[Cronaca - Recruiter di Prontera]";
+		mes "A Prontera, parla con Recruiter dentro la locanda (prt_in 88,105) per avviare la sua quest. Livello consigliato: 10.";
+		break;
+	case 4:
+		mes "[Cronaca - Father Bamph]";
+		mes "A Prontera, parla con Father Bamph nella chiesa (prt_church 185,106) per avviare la quest della famiglia reale. Livello consigliato: 10.";
+		break;
+	case 5:
+		mes "[Cronaca - Granny]";
+		mes "A Payon, parla con Granny nella casa (payon_in01 99,72) per iniziare la sua quest. Livello consigliato: 20.";
+		break;
+	case 6:
+		mes "[Cronaca - Mystic Lady]";
+		mes "A Payon, parla con Mystic Lady nella casa (payon_in01 18,10) per iniziare la sua quest. Livello consigliato: 20.";
+		break;
+	case 7:
+		mes "[Cronaca - Nia]";
+		mes "A Geffen, parla con Nia (122,77) per avviare la sua quest originale. Livello consigliato: 30.";
+		break;
+	case 8:
+		mes "[Cronaca - Bard di Geffen]";
+		mes "A Geffen, parla con il Bard (132,38) per iniziare la sua quest. Livello consigliato: 30.";
+		break;
+	case 9:
+		mes "[Cronaca - Elin]";
+		mes "Ad Alberta, parla con Elin (117,135) per avviare la sua quest originale. Livello consigliato: 30.";
+		break;
+	case 10:
+		mes "[Cronaca - Cherokee]";
+		mes "Ad Alberta, parla con Cherokee nella locanda (alberta_in 122,53) per iniziare la sua quest. Livello consigliato: 30.";
+		break;
+	case 11:
+		mes "[Cronaca - Sharp-Looking Kid]";
+		mes "A Morroc, parla con Sharp-Looking Kid (43,108) per avviare la sua quest. Livello consigliato: 40.";
+		break;
+	case 12:
+		mes "[Cronaca - Utan Chief]";
+		mes "A Umbala, parla con Utan Chief (um_in 39,122) per iniziare la quest locale. Livello consigliato: 40.";
+		break;
+	case 13:
+		mes "[Cronaca - Gate Soldier]";
+		mes "Ad Amatsu, parla con Gate Soldier (164,174) per iniziare la quest originale di accesso al dungeon. Livello consigliato: 40.";
+		break;
+	case 14:
+		mes "[Cronaca - Dusit]";
+		mes "Ad Ayothaya, parla con Dusit (83,132) per avviare la quest del dungeon. Livello consigliato: 40.";
+		break;
+	case 15:
+		mes "[Cronaca - Han Ran Jiao]";
+		mes "A Gonryun, parla con Han Ran Jiao (237,226) per iniziare la sua quest. Livello consigliato: 40.";
+		break;
+	case 16:
+		mes "[Cronaca - Doctor (Hua Tuo)]";
+		mes "A Louyang, parla con Doctor nella casa (lou_in02 265,69) per avviare la sua quest originale. Livello consigliato: 40.";
+		break;
+	case 17:
+		mes "[Cronaca - Berbayeff]";
+		mes "A Moscovia, parla con Berbayeff (171,71) per iniziare la sua quest originale. Livello consigliato: 40.";
+		break;
+	case 18:
+		mes "[Cronaca - Angelo]";
+		mes "A Brasilis, parla con Angelo (297,307) per avviare la quest Lost Puppies. Livello consigliato: 40.";
+		break;
+	case 19:
+		mes "[Cronaca - Sage Kasyapa]";
+		mes "A Dewata, parla con Sage Kasyapa (dew_in01 22,48) per iniziare la sua quest. Livello consigliato: 60.";
+		break;
+	case 20:
+		mes "[Cronaca - Wagan]";
+		mes "A Juno, parla con Wagan (yuno_in01 17,30) per avviare la quest di Metto. Livello consigliato: 60.";
+		break;
+	case 21:
+		mes "[Cronaca - Zelmeto]";
+		mes "A Einbroch, parla con Zelmeto nella fabbrica (ein_in01 67,242) per iniziare la Factory Quest. Livello consigliato: 60.";
+		break;
+	case 22:
+		mes "[Cronaca - Cavitar]";
+		mes "A Einbech, parla con Cavitar (97,167) per avviare la sua quest originale. Livello consigliato: 60.";
+		break;
+	case 23:
+		mes "[Cronaca - Allen Schuwell]";
+		mes "A Hugel, parla con Allen Schuwell nella casa (hu_in01 387,245) per iniziare la sua quest. Livello consigliato: 60.";
+		break;
+	case 24:
+		mes "[Cronaca - Old Man]";
+		mes "A Lighthalzen, parla con Old Man (141,162) per avviare la sua quest originale. Livello consigliato: 60.";
+		break;
+	case 25:
+		mes "[Cronaca - Fishbone]";
+		mes "A Lighthalzen, parla con Fishbone (341,224) per iniziare la quest collegata ai laboratori. Livello consigliato: 60.";
+		break;
+	case 26:
+		mes "[Cronaca - Vincent]";
+		mes "A Rachel, parla con Vincent nella casa (ra_in01 384,246) per avviare Lost Child. Livello consigliato: 60.";
+		break;
+	case 27:
+		mes "[Cronaca - High Priest Zhed]";
+		mes "A Rachel Sanctuary, parla con High Priest Zhed (ra_temin 277,159) per iniziare la sua quest originale. Livello consigliato: 70.";
+		break;
+	case 28:
+		mes "[Cronaca - Wincing Old Man (Zabaroo)]";
+		mes "A Veins Field 02, parla con Wincing Old Man (ve_fild02 337,314) per avviare la sua quest. Livello consigliato: 70.";
+		break;
+	case 29:
+		mes "[Cronaca - Father Bamph e Nameless Island]";
+		mes "Dopo i prerequisiti di Arunafeltz, torna da Father Bamph nella chiesa di Prontera (prt_church 185,106) per la quest di accesso a Nameless Island. Livello consigliato: 80.";
+		break;
+	case 30:
+		mes "[Cronaca - Recruiter for the Brave]";
+		mes "Nel castello di Prontera, parla con Recruiter for the Brave (prt_cas 207,165) per avviare l'accesso al Nuovo Mondo. Requisito: livello base 70.";
+		break;
+	case 31:
+		mes "[Cronaca - Arc]";
+		mes "A Splendide, parla con Arc (spl_in02 236,92) per iniziare Two Tribes. Requisiti: Ring of the Wise King e livello base 70.";
+		break;
+	case 32:
+		mes "[Cronaca - Inspector Doha]";
+		mes "Al campo base, parla con Inspector Doha (mid_campin 168,170) per avviare la sua quest originale. Livello consigliato: 100+.";
+		break;
+	case 33:
+		mes "[Cronaca - Security Guard di Eclage]";
+		mes "A Eclage Field, parla con Security Guard (ecl_fild01 94,322) per iniziare la quest di Eclage. Livello consigliato: 100+.";
+		break;
+	case 34:
+		mes "[Cronaca - Tamarin]";
+		mes "A Morroc, parla con Tamarin (137,238) per iniziare Dimensional Travel. Requisiti: livello base 140 e accesso al Nuovo Mondo.";
+		break;
+	case 35:
+		mes "[Cronaca - Gobonge]";
+		mes "A Malangdo, parla con Gobonge (175,206) per avviare la quest originale Help the Bad Cats in Danger. Livello consigliato: 100+.";
+		break;
+	case 36:
+		mes "[Cronaca - Rodel the Guard]";
+		mes "A Port Malaya, parla con Rodel the Guard (266,76) per iniziare la storia locale. Livello consigliato: 100+.";
+		break;
+	case 37:
+		mes "[Cronaca - Karam Pucci]";
+		mes "Ad Alberta, parla con Karam Pucci (240,103) per avviare la quest di accesso a Rock Ridge. Livello consigliato: 100+.";
+		break;
+	case 38:
+		mes "[Cronaca - Segretario Lime Evenor]";
+		mes "All'Eden Group, parla con la Segretaria Lime Evenor (moc_para01 38,175) per avviare la registrazione agli scavi di Phantasmagorika. Requisito: livello base 140.";
+		break;
+	case 39:
+		mes "[Cronaca - Guide Elisha]";
+		mes "A Yuno Field 07, parla con Guide Elisha (216,157) per la sua quest di Phantasmagorika. Livello consigliato: 140+.";
+		break;
+	case 40:
+		mes "[Cronaca - Commander Arquien]";
+		mes "Dopo aver completato Phantasmagorika (episodio 15.1), parla con Commander Arquien a moc_para01 133,170 per iniziare l'episodio 15.2.";
+		break;
+	case 41:
+		mes "[Cronaca - Royal Messenger]";
+		mes "A Prontera, parla con Royal Messenger (121,72) per avviare Invitation to Royal Banquet. Requisito: livello base 100.";
+		break;
+	case 42:
+		mes "[Cronaca - Nihil M. Heine]";
+		mes "Dopo Royal Banquet, parla con Nihil M. Heine nel castello (prt_cas_q 21,39) per iniziare Terra Gloria. Livello consigliato: 100+.";
+		break;
+	case 43:
+		mes "[Cronaca - Nihil M. Heine e Rebellion]";
+		mes "A prt_cas_q, parla con Nihil M. Heine (21,39) per avviare l'episodio 17.1. Requisito: livello base 160.";
+		break;
+	case 44:
+		mes "[Cronaca - Essere misterioso]";
+		mes "Dopo aver sbloccato l'episodio 17.2, parla con l'essere misterioso a ba_pw02 (90,93) per avviare la sua quest. Livello consigliato: 160+.";
+		break;
+	case 45:
+		mes "[Cronaca - Masked Girl]";
+		mes "A Rachel, parla con Masked Girl (182,176) per avviare Direction of Prayer. Requisito: livello base 170 e prerequisiti narrativi.";
+		break;
+	}
+
+	next;
+	mes "[Cronista di Midgard]";
+	if (.@advanced)
+		mes "Ho ricevuto la conferma dal quest giver e ho aggiunto al diario la prossima guida.";
+	else
+		mes "Completa la quest presso l'NPC indicato. L'NPC finale ti dara' una quest per tornare qui e proseguire.";
+	close;
+}
+
+function script F_MidgardChronicleReturn {
+	.@step = getarg(0);
+	.@guide_id = getarg(1);
+	if (MidgardChronicleStep == .@step && isbegin_quest(.@guide_id) == 1 && isbegin_quest(97498) != 1)
+		setquest 97498;
+	return;
+}
