@@ -43,7 +43,7 @@ izlude,173,210,3	script	Black Shadow#fgtg01	4_CENERE,5,5,{
 		mes "A proposito, che sono quegli occhi...? Hai paura di me? Stavo facendo questo per farmi notare, aspetta un minuto...";
 		next;
 		cloakonnpcself();
-		cloakoffnpcself("Mysterious Creature#fgtg01" );
+		cloakoffnpcself( "Mysterious Creature#fgtg01" + replacestr( strcharinfo(3), "izlude", "" ) );
 		mes "Ombra Nera";
 		mes "È abbastanza?";
 		next;
@@ -79,7 +79,7 @@ izlude,173,210,3	script	Black Shadow#fgtg01	4_CENERE,5,5,{
 		setquest 14688;
 		completequest 14688;
 		getitem 23278,1;	// HelpmeShorty
-		cloakonnpcself("Mysterious Creature#fgtg01" );
+		cloakonnpcself( "Mysterious Creature#fgtg01" + replacestr( strcharinfo(3), "izlude", "" ) );
 		close;
 	}
 	end;
@@ -98,16 +98,37 @@ OnInit:
 
 //izlude,173,210,3	script	Mysterious Creature#fgtg01	4_GALAPAGO,5,5,{	// unknown OnTouch effect
 izlude,173,210,3	duplicate(dummy_cloaked_npc)	Mysterious Creature#fgtg01	4_GALAPAGO
+izlude_a,173,210,3	duplicate(dummy_cloaked_npc)	Mysterious Creature#fgtg01_a	4_GALAPAGO
+izlude_b,173,210,3	duplicate(dummy_cloaked_npc)	Mysterious Creature#fgtg01_b	4_GALAPAGO
+izlude_c,173,210,3	duplicate(dummy_cloaked_npc)	Mysterious Creature#fgtg01_c	4_GALAPAGO
+izlude_d,173,210,3	duplicate(dummy_cloaked_npc)	Mysterious Creature#fgtg01_d	4_GALAPAGO
+
+izlude_a,173,210,3	duplicate(Black Shadow#fgtg01)	Black Shadow#fgtg01_a	4_CENERE,5,5
+izlude_b,173,210,3	duplicate(Black Shadow#fgtg01)	Black Shadow#fgtg01_b	4_CENERE,5,5
+izlude_c,173,210,3	duplicate(Black Shadow#fgtg01)	Black Shadow#fgtg01_c	4_CENERE,5,5
+izlude_d,173,210,3	duplicate(Black Shadow#fgtg01)	Black Shadow#fgtg01_d	4_CENERE,5,5
 
 izlude,161,199,0	script	#fgtg01	HIDDEN_WARP_NPC,3,5,{
 	end;
 OnTouch:
 	if (isbegin_quest(14688) == 0 && BaseLevel < 31)
-		cloakoffnpcself( "Black Shadow#fgtg01" );
+		cloakoffnpcself( "Black Shadow#fgtg01" + replacestr( strcharinfo(3), "izlude", "" ) );
 	end;
 }
 izlude,194,209,0	duplicate(#fgtg01)	#fgtg02	HIDDEN_WARP_NPC,3,5
 izlude,173,210,0	duplicate(#fgtg01)	#fgtg03	HIDDEN_WARP_NPC,3,5
+izlude_a,161,199,0	duplicate(#fgtg01)	#fgtg01_a	HIDDEN_WARP_NPC,3,5
+izlude_a,194,209,0	duplicate(#fgtg01)	#fgtg02_a	HIDDEN_WARP_NPC,3,5
+izlude_a,173,210,0	duplicate(#fgtg01)	#fgtg03_a	HIDDEN_WARP_NPC,3,5
+izlude_b,161,199,0	duplicate(#fgtg01)	#fgtg01_b	HIDDEN_WARP_NPC,3,5
+izlude_b,194,209,0	duplicate(#fgtg01)	#fgtg02_b	HIDDEN_WARP_NPC,3,5
+izlude_b,173,210,0	duplicate(#fgtg01)	#fgtg03_b	HIDDEN_WARP_NPC,3,5
+izlude_c,161,199,0	duplicate(#fgtg01)	#fgtg01_c	HIDDEN_WARP_NPC,3,5
+izlude_c,194,209,0	duplicate(#fgtg01)	#fgtg02_c	HIDDEN_WARP_NPC,3,5
+izlude_c,173,210,0	duplicate(#fgtg01)	#fgtg03_c	HIDDEN_WARP_NPC,3,5
+izlude_d,161,199,0	duplicate(#fgtg01)	#fgtg01_d	HIDDEN_WARP_NPC,3,5
+izlude_d,194,209,0	duplicate(#fgtg01)	#fgtg02_d	HIDDEN_WARP_NPC,3,5
+izlude_d,173,210,0	duplicate(#fgtg01)	#fgtg03_d	HIDDEN_WARP_NPC,3,5
 
 
 // Exchange npc. Step 1 of 2
