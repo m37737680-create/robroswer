@@ -165,16 +165,17 @@ function areNavigationTablesLoaded(type) {
 	return type === 'ALL' ? npcLoaded && mobLoaded : type === 'MOB' ? mobLoaded : npcLoaded;
 }
 
-function getCurrentMapNavigationResults(type, query) {
-	const currentMap = normalizeMapName(getCurrentMap());
+function getMapNavigationResults(type, query, allMaps, mapName) {
+	const currentMap = normalizeMapName(mapName || getCurrentMap());
 	const normalizedQuery = String(query || '')
 		.normalize('NFD')
 		.replace(/[\u0300-\u036f]/g, '')
 		.toLowerCase()
 		.trim();
-	const results = DB.searchNavigation('', type, { includeAll: true }).filter(
-		result => normalizeMapName(result.mapName) === currentMap
-	);
+	const results = DB.searchNavigation('', type, { includeAll: true }).filter(result => {
+		const isCurrentMap = normalizeMapName(result.mapName) === currentMap;
+		return allMaps || isCurrentMap;
+	});
 
 	if (!normalizedQuery) {
 		return results;
@@ -472,7 +473,7 @@ Navigation.init = function init() {
 	root.querySelector('.search-button').addEventListener('click', () => this.onSearch());
 	root.querySelector('.search-type').addEventListener('change', () => this.onSearch());
 	root.querySelector('.services-toggle').addEventListener('change', () => this.refreshServiceMarkers());
-	root.querySelector('.current-map-toggle').addEventListener('change', () => this.onSearch());
+	root.querySelector('.other-map-toggle').addEventListener('change', () => this.onSearch());
 	root.querySelector('.search-results-close').addEventListener('click', () => {
 		root.querySelector('.search-results').style.display = 'none';
 	});
@@ -510,12 +511,7 @@ Navigation.init = function init() {
 			}
 			DB.ServerNpcNavigation = navigation;
 			const searchInput = root.querySelector('.search-input');
-			if (root.querySelector('.current-map-toggle').checked) {
-				this.loadCurrentMapNavigationResults(
-					root.querySelector('.search-type').value,
-					searchInput.value.trim()
-				);
-			} else if (searchInput.value.trim()) {
+			if (root.querySelector('.other-map-toggle').checked || searchInput.value.trim()) {
 				this.onSearch();
 			} else {
 				this.loadMapNavigationResults(getCurrentMap());
@@ -624,43 +620,7 @@ Navigation.onSearch = function onSearch() {
 	const root = Navigation.getRoot();
 	const query = root.querySelector('.search-input').value.trim();
 	const type = root.querySelector('.search-type').value;
-	const currentMapToggle = root.querySelector('.current-map-toggle');
-
-	if (currentMapToggle.checked) {
-		this.loadCurrentMapNavigationResults(type, query);
-		return;
-	}
-
-	if (!query || !areNavigationTablesLoaded(type)) {
-		this.loadAllNavigationResults(type, 0, query);
-		return;
-	}
-
-	// Search for NPCs and MOBs
-	let results = query.length >= 2 ? DB.searchNavigation(query, type) : [];
-	if (query.length >= 2) {
-		const currentMapResults = getCurrentMapNavigationResults(type, query);
-		const resultsByKey = new Map(
-			results.map(result => [
-				`${result.type}|${result.mapName}|${result.id}|${result.x}|${result.y}`,
-				result
-			])
-		);
-		for (const result of currentMapResults) {
-			resultsByKey.set(`${result.type}|${result.mapName}|${result.id}|${result.x}|${result.y}`, result);
-		}
-		results = Array.from(resultsByKey.values());
-	}
-
-	// Display search results
-	this.displaySearchResults(results);
-	const resultsContainer = root.querySelector('.search-results');
-	if (resultsContainer) {
-		resultsContainer.style.display = 'block';
-	}
-	if (results.length === 0) {
-		console.warn(`[Navigation] No ${type} navigation result for "${query}".`);
-	}
+	this.loadScopedNavigationResults(type, query);
 };
 
 /**
@@ -675,8 +635,9 @@ Navigation.displaySearchResults = function displaySearchResults(results) {
 		resultsContainer = document.createElement('div');
 		resultsContainer.className = 'search-results';
 		resultsContainer.innerHTML =
+			'<div class="search-results-header">' +
 			'<button class="search-results-close" type="button" aria-label="Close search results">&times;</button>' +
-			'<div class="search-result-content" role="listbox"></div>';
+			'</div><div class="search-result-content" role="listbox"></div>';
 		root.querySelector('.content').appendChild(resultsContainer);
 	}
 	const resultsContent = resultsContainer.querySelector('.search-result-content');
@@ -938,10 +899,8 @@ Navigation.loadMapNavigationResults = function loadMapNavigationResults(mapName,
 		return;
 	}
 
-	const mapOnly = this.getRoot().querySelector('.current-map-toggle').checked;
-	const results = DB.searchNavigation('', 'NPC', { includeAll: true }).filter(
-		result => !mapOnly || normalizeMapName(result.mapName) === normalizeMapName(mapName)
-	);
+	const allMaps = this.getRoot().querySelector('.other-map-toggle').checked;
+	const results = getMapNavigationResults('NPC', '', allMaps, mapName);
 	this.displaySearchResults(results);
 	if (showDropdown) {
 		const resultsContainer = this.getRoot().querySelector('.search-results');
@@ -951,12 +910,12 @@ Navigation.loadMapNavigationResults = function loadMapNavigationResults(mapName,
 	}
 };
 
-Navigation.loadCurrentMapNavigationResults = function loadCurrentMapNavigationResults(type, query, attempt) {
+Navigation.loadScopedNavigationResults = function loadScopedNavigationResults(type, query, attempt) {
 	attempt = attempt || 0;
 	query = String(query || '').trim();
 	if (!areNavigationTablesLoaded(type) && attempt < 120) {
 		setTimeout(() => {
-			this.loadCurrentMapNavigationResults(type, query, attempt + 1);
+			this.loadScopedNavigationResults(type, query, attempt + 1);
 		}, 250);
 		return;
 	}
@@ -966,56 +925,13 @@ Navigation.loadCurrentMapNavigationResults = function loadCurrentMapNavigationRe
 		return;
 	}
 
-	const currentMapResults = getCurrentMapNavigationResults(type, query);
-	this.displaySearchResults(currentMapResults);
-
-	const resultsContainer = this.getRoot().querySelector('.search-results');
-	if (resultsContainer) {
-		resultsContainer.style.display = 'block';
-	}
-};
-
-Navigation.loadAllNavigationResults = function loadAllNavigationResults(type, attempt, query) {
-	attempt = attempt || 0;
-	query = query || '';
-	if (!areNavigationTablesLoaded(type) && attempt < 120) {
-		setTimeout(() => {
-			this.loadAllNavigationResults(type, attempt + 1, query);
-		}, 250);
-		return;
-	}
-
-	if (!areNavigationTablesLoaded(type)) {
-		console.error(`[Navigation] ${type} navigation table did not load from the client.`);
-		return;
-	}
-
-	let results =
-		query.length === 0
-			? DB.searchNavigation('', type, { includeAll: true })
-			: query.length >= 2
-				? DB.searchNavigation(query, type)
-				: [];
-	if (query.length >= 2) {
-		const currentMapResults = getCurrentMapNavigationResults(type, query);
-		const resultsByKey = new Map(
-			results.map(result => [
-				`${result.type}|${result.mapName}|${result.id}|${result.x}|${result.y}`,
-				result
-			])
-		);
-		for (const result of currentMapResults) {
-			resultsByKey.set(`${result.type}|${result.mapName}|${result.id}|${result.x}|${result.y}`, result);
-		}
-		results = Array.from(resultsByKey.values());
-	}
+	const allMaps = this.getRoot().querySelector('.other-map-toggle').checked;
+	const results = getMapNavigationResults(type, query, allMaps);
 	this.displaySearchResults(results);
+
 	const resultsContainer = this.getRoot().querySelector('.search-results');
 	if (resultsContainer) {
 		resultsContainer.style.display = 'block';
-	}
-	if (results.length === 0) {
-		console.warn(`[Navigation] No ${type} navigation records are available for "${query}".`);
 	}
 };
 

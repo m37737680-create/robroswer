@@ -221,12 +221,14 @@ function	script	F_CompleteJob50Quest	{
 }
 
 function	script	F_AcademySwordmanGuild	{
+	if (isbegin_quest(97002) == 0) return;
 	if (isbegin_quest(97002) == 1) completequest 97002;
 	if (isbegin_quest(97017) == 0) setquest 97017;
 	return;
 }
 
 function	script	F_AcademyFirstJobQuest	{
+	if (isbegin_quest(97002) == 0) return;
 	.@quest_id = 0;
 	switch (getarg(0)) {
 	case Job_Acolyte: .@quest_id = 97018; break;
@@ -247,19 +249,22 @@ function	script	F_AcademyFirstJobQuest	{
 
 function	script	F_CompleteAcademyJobQuest	{
 	.@quest_id = 0;
+	.@high_quest_id = 0;
 	switch (getarg(0)) {
-	case Job_Swordman: .@quest_id = 97017; break;
-	case Job_Acolyte: .@quest_id = 97018; break;
-	case Job_Archer: .@quest_id = 97019; break;
-	case Job_Merchant: .@quest_id = 97020; break;
-	case Job_Thief: .@quest_id = 97021; break;
-	case Job_Mage: .@quest_id = 97022; break;
+	case Job_Swordman: .@quest_id = 97017; .@high_quest_id = 97046; break;
+	case Job_Acolyte: .@quest_id = 97018; .@high_quest_id = 97047; break;
+	case Job_Archer: .@quest_id = 97019; .@high_quest_id = 97048; break;
+	case Job_Merchant: .@quest_id = 97020; .@high_quest_id = 97049; break;
+	case Job_Thief: .@quest_id = 97021; .@high_quest_id = 97050; break;
+	case Job_Mage: .@quest_id = 97022; .@high_quest_id = 97051; break;
 	case Job_Gunslinger: .@quest_id = 97023; break;
 	case Job_Taekwon: .@quest_id = 97024; break;
 	case Job_Ninja: .@quest_id = 97025; break;
 	}
 	if (.@quest_id && isbegin_quest(.@quest_id) == 1)
 		completequest .@quest_id;
+	if (Upper == 1 && .@high_quest_id && isbegin_quest(.@high_quest_id) == 1)
+		completequest .@high_quest_id;
 	return;
 }
 

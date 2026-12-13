@@ -1158,14 +1158,19 @@ izlude_d,122,207,3	duplicate(Hun#0)	Hun#d	4_M_KHKYEL,3,3
 // - Teaches the player about the Mini-Map through a quick quest.
 // -----------------------------------------------------------------------------
 izlude,120,207,4	script	Information Staff#0	8W_SOLDIER,{
+	if (isbegin_quest(97218) == 1)
+		completequest 97218;
 	if (!checkweight(1304,3)) {
 		mes "Questo non può continuare perché l'inventario è pieno.";
 		mes "Riprova dopo aver riorganizzato i tuoi elementi.";
 		close;
 	}
-	if (isbegin_quest(97218) == 1)
-		completequest 97218;
 	if (BaseLevel < 15 && !isbegin_quest(7474)) {
+		if (isbegin_quest(97218) == 0) {
+			mes "Personale Informazioni";
+			mes "Per iniziare questo gioco, iscriviti parlando con Academy Receptionist.";
+			close;
+		}
 		mes "Personale Informazioni";
 		mes "Ciao, come stai?";
 		mes "Sono responsabile delle indicazioni stradali per le principali località di Izlude";
@@ -1391,6 +1396,11 @@ izlude,120,207,4	script	Information Staff#0	8W_SOLDIER,{
 			}
 		}
 	} else if (isbegin_quest(7474) == 1) {
+		if (isbegin_quest(97218) == 0) {
+			mes "Personale Informazioni";
+			mes "Prima di proseguire con questa missione, iscriviti parlando con Academy Receptionist.";
+			close;
+		}
 		if ((isbegin_quest(7475) + isbegin_quest(7476) + isbegin_quest(7477)) > 2) {
 			mes "Personale Informazioni";
 			mes "Che ti succede? / Perché hai il viso triste?";
@@ -2096,6 +2106,8 @@ izlude_d,45,94,3	duplicate(Bulletin Board#iz)	Bulletin Board#iz_d	4_BULLETIN_BOA
 // - Gives the player a basic quest and teaches them First Aid.
 // -----------------------------------------------------------------------------
 iz_ac01,59,43,3	script	Therapist#ac	4_M_6THPRIN1,{
+	if (isbegin_quest(97003) == 1)
+		completequest 97003;
 	if (!checkweight(1304,3)) {
 		mes "Questo non può continuare a causa dell'inventario pieno.";
 		mes "Riprova dopo aver organizzato gli elementi.";
@@ -2140,6 +2152,11 @@ iz_ac01,59,43,3	script	Therapist#ac	4_M_6THPRIN1,{
 		}
 		break;
 	case 2:
+		if (isbegin_quest(97003) == 0) {
+			mes "[Terapeuta]";
+			mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
+			close;
+		}
 		if (getskilllv("NV_FIRSTAID")) {
 			mes "[Terapeuta]";
 			mes "Sai già cos'è il primo soccorso.";
@@ -2159,8 +2176,6 @@ iz_ac01,59,43,3	script	Therapist#ac	4_M_6THPRIN1,{
 			mes "[Terapeuta]";
 			mes "Premi ^4d4dffALT + S^000000 per aprire la tua finestra Abilità e vedere le tue abilità.";
 			skill "NV_FIRSTAID", 1, 0;
-			if (isbegin_quest(97003) == 1)
-				completequest 97003;
 			skill_nov = 3;
 			getexp 1000,40;
 			next;
@@ -2195,6 +2210,11 @@ iz_ac01,59,43,3	script	Therapist#ac	4_M_6THPRIN1,{
 			close;
 		}
 	case 3:
+		if (isbegin_quest(97003) == 0) {
+			mes "[Terapeuta]";
+			mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
+			close;
+		}
 		if (!isbegin_quest(7478)) {
 			mes "[Terapeuta]";
 			mes "Hai investigato le piante che crescono nel campo?";
@@ -2212,8 +2232,6 @@ iz_ac01,59,43,3	script	Therapist#ac	4_M_6THPRIN1,{
 			mes "L'ho piantato segretamente per oggi.";
 			mes "Vai e prendi ^4d4dff1 Erba Rossa^000000.";
 			setquest 7478;
-			if (isbegin_quest(97003) == 1)
-				completequest 97003;
 			close;
 		} else if (isbegin_quest(7478) == 1) {
 			if (countitem(507) > 0) {
@@ -2451,13 +2469,18 @@ izlude_d,140,249,7	duplicate(Academy Student#0)	Academy Student#d	4_M_NOV_RUMIN
 // - Instructor Argos (Trick Dead Quest)
 // -----------------------------------------------------------------------------
 izlude,140,260,3	script	Instructor Argos#iz	4_M_LIEMAN,{
+	if (isbegin_quest(97004) == 1)
+		completequest 97004;
 	if (Class != Job_Novice || getskilllv("NV_TRICKDEAD") != 0) {
 		mes "[Istruttore Argos]";
 		mes "ronzio... ronzio...";
 		close;
 	}
-	if (isbegin_quest(97004) == 1)
-		completequest 97004;
+	if (isbegin_quest(97004) == 0) {
+		mes "[Istruttore Argos]";
+		mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
+		close;
+	}
 	if (isbegin_quest(15001) == 2) {
 		mes "[Istruttore Argos]";
 		mes "ronzio... ronzio...";
@@ -3491,12 +3514,17 @@ iz_ac01_d,36,52,3	duplicate(Odd Novice#ac)	Odd Novice#ac_d	4_M_SIT_NOVICE
 // - Teaches the player about Shops and Currency.
 // -----------------------------------------------------------------------------
 izlude,115,181,5	script	Leonie#iz	4_F_KHELLISIA,{
-	if (!checkweight(1301,3)) {
-		mes "La missione non può essere continuata a causa del tuo inventario troppo pieno.";
+	if (isbegin_quest(97214) == 0) {
+		mes "[Assistente del Negozio Leonie]";
+		mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
 		close;
 	}
 	if (isbegin_quest(97214) == 1)
 		completequest 97214;
+	if (!checkweight(1301,3)) {
+		mes "La missione non può essere continuata a causa del tuo inventario troppo pieno.";
+		close;
+	}
 	if (Class == Job_Novice) {
 		if (!isbegin_quest(1237)) {
 			mes "[Assistente del Negozio Leonie]";
@@ -3805,6 +3833,11 @@ iz_ac01,53,74,3	script	Attribute Expert#ac	1_M_WIZARD,{
 			}
 			break;
 		case 3:
+			if (isbegin_quest(97213) == 0) {
+				mes "Esperto di Attributi";
+				mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
+				close;
+			}
 			if (isbegin_quest(97213) == 1)
 				completequest 97213;
 			if (!isbegin_quest(2299)) {
@@ -3923,13 +3956,18 @@ iz_ac01_d,56,68	monster	Lv 10	2408,1,5000
 // - Teaches the player about Cooking.
 // -----------------------------------------------------------------------------
 iz_ac01,147,50,3	script	Dacquoise#ac	4_COOK,{
+	if (isbegin_quest(97007) == 0) {
+		mes "[Dacquoise]";
+		mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
+		close;
+	}
+	if (isbegin_quest(97007) == 1)
+		completequest 97007;
 	if (!checkweight(1304,3)) {
 		mes "Perché porti così tante cose?";
 		mes "Mettili giù e torna indietro.";
 		close;
 	}
-	if (isbegin_quest(97007) == 1)
-		completequest 97007;
 	if (Class == Job_Novice || (isbegin_quest(14154) == 1 || isbegin_quest(14155) == 1 || isbegin_quest(14156) == 1 || isbegin_quest(14157) == 1)) {
 		if (!new_cook) {
 			mes "[Dacquoise]";
@@ -4555,13 +4593,18 @@ iz_ac01_d,68,49,3	duplicate(General Store Owner#ac)	General Store Owner#ac_d	4_F
 // - Gives the player monster hunting quests.
 // -----------------------------------------------------------------------------
 iz_ac01,59,83,3	script	Battle Instructor#08	4_M_NOV_HUNT,{
+	if (Class == Job_Novice && isbegin_quest(97005) == 0) {
+		mes "[Istruttore di Battaglia Subino]";
+		mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
+		close;
+	}
+	if (isbegin_quest(97005) == 1)
+		completequest 97005;
 	if (!checkweight(1201,1) || (MaxWeight - Weight) < 2000) {
 		mes "Hai troppi articoli.";
 		mes "Svuota l'inventario e riprova.";
 		close;
 	}
-	if (isbegin_quest(97005) == 1)
-		completequest 97005;
 	if (Class == Job_Novice) {
 		if (isbegin_quest(4269) == 2) {
 			if (JobLevel >= 10) {
@@ -4798,6 +4841,11 @@ iz_ac01_d,59,83,3	duplicate(Battle Instructor#08)	Battle Instructor#08d	4_M_NOV_
 // - Teaches the player about Pets.
 // -----------------------------------------------------------------------------
 iz_ac01,45,80,5	script	Adept Adventurer#ac	4_M_JOB_BLACKSMITH,{
+	if (isbegin_quest(97006) == 0) {
+		mes "Avventuriero Adepto";
+		mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
+		close;
+	}
 	if (isbegin_quest(97006) == 1)
 		completequest 97006;
 	if (isbegin_quest(2298) > 1) {
@@ -12615,12 +12663,17 @@ iz_ac02_d,140,139,5	duplicate(Ninja Guide#ac)	Ninja Guide#ac_d	4_M_NINJA_BLUE
 // - Refinery Owner Han
 // -----------------------------------------------------------------------------
 izlude,153,126,1	script	Refinery Owner Han#iz	4_M_02,{
-	if (!checkweight(1301,1)) {
-		mes "Non è possibile procedere con il dialogo perché hai troppi oggetti.";
+	if (isbegin_quest(97216) == 0) {
+		mes "[Proprietario della Raffineria Han]";
+		mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
 		close;
 	}
 	if (isbegin_quest(97216) == 1)
 		completequest 97216;
+	if (!checkweight(1301,1)) {
+		mes "Non è possibile procedere con il dialogo perché hai troppi oggetti.";
+		close;
+	}
 	.@jerun_tutorial = isbegin_quest(5153) + isbegin_quest(5154) + isbegin_quest(5155) + isbegin_quest(5156);
 	if (.@jerun_tutorial == 0) {
 		mes "[Proprietario della Raffineria Han]";
@@ -13683,12 +13736,17 @@ izlude_d,155,132,3	duplicate(Locas#iz)	Locas#iz_d	4_M_02
 // - Teaches the player about enchanting.
 // -----------------------------------------------------------------------------
 izlude,96,125,7	script	Enchanter Mounds#iz	4_CAT_SAILOR2,{
-	if (!checkweight(1301,1)) {
-		mes "Poiché hai troppi oggetti nell'inventario, la missione non può essere continuata";
+	if (isbegin_quest(97215) == 0) {
+		mes "Cumuli";
+		mes "Prima di iniziare questa lezione, iscriviti parlando con Academy Receptionist.";
 		close;
 	}
 	if (isbegin_quest(97215) == 1)
 		completequest 97215;
+	if (!checkweight(1301,1)) {
+		mes "Poiché hai troppi oggetti nell'inventario, la missione non può essere continuata";
+		close;
+	}
 	disable_items;
 	.@in_tutorial = isbegin_quest(5157) + isbegin_quest(5158) + isbegin_quest(5159);
 	if (.@in_tutorial == 0) {
