@@ -1858,6 +1858,11 @@ geffen,154,143,3	script	Dequ'ee	734,{
 		}
 	}
 	if(tu_swordman == 15){
+		if (!tu_swordman_hans || !tu_swordman_bankley || !tu_swordman_geil || !tu_swordman_muetro) {
+			mes "[Dequ'ee]";
+			mes "Prima di riferirmi i codici, interroga tutti e quattro i sospettati a Morocc.";
+			close;
+		}
 		set .@hans$, "victkleyundncem";
 		set .@bang$, "hekdlfiDrindkelsd";
 		set .@mutr$, "ConBanfoevidehi";
@@ -1919,7 +1924,6 @@ geffen,154,143,3	script	Dequ'ee	734,{
 						mes "fuori, è l'unico indizio";
 						mes "che abbiamo...";
 						set tu_swordman, 16;
-						changequest 8223,8224;
 						close;
 					} else {
 						mes "[Dequ'ee]";
@@ -1995,6 +1999,10 @@ geffen,154,143,3	script	Dequ'ee	734,{
 		mes "vicino a quella città.";
 		next;
 		set tu_swordman, 14;
+		set tu_swordman_hans, 0;
+		set tu_swordman_bankley, 0;
+		set tu_swordman_geil, 0;
+		set tu_swordman_muetro, 0;
 		changequest 8222,8223;
 		warp "moc_fild07",359,201;
 		close;
@@ -2265,6 +2273,11 @@ geffen,154,143,3	script	Dequ'ee	734,{
 //============================================================
 morocc_in,51,101,3	script	Geil	89,{
 	mes "sexy";
+	if((tu_swordman == 14) || (tu_swordman == 15)){
+		set tu_swordman_geil, 1;
+		if(checkquest(8223) == 0 && tu_swordman_hans && tu_swordman_bankley && tu_swordman_geil && tu_swordman_muetro)
+			changequest 8223,8224;
+	}
 	if(tu_swordman == 15){
 		mes "Sei stato mandato dalle autorità? Smettila di darmi così fastidio! Non sono l'assassino! Non so nemmeno chi sia morto. Non sono quello che state cercando!";
 		next;
@@ -2316,6 +2329,11 @@ morocc_in,51,101,3	script	Geil	89,{
 //============================================================
 morocc,82,292,5	script	Muetro	84,{
 	mes "[Muetro]";
+	if((tu_swordman == 14) || (tu_swordman == 15)){
+		set tu_swordman_muetro, 1;
+		if(checkquest(8223) == 0 && tu_swordman_hans && tu_swordman_bankley && tu_swordman_geil && tu_swordman_muetro)
+			changequest 8223,8224;
+	}
 	if(tu_swordman == 15){
 		mes "Sei solo";
 		mes "come tutti gli altri.";
@@ -2357,6 +2375,11 @@ morocc,82,292,5	script	Muetro	84,{
 //============================================================
 morocc,240,72,3	script	Hans	86,{
 	mes "[Hans]";
+	if((tu_swordman == 14) || (tu_swordman == 15)){
+		set tu_swordman_hans, 1;
+		if(checkquest(8223) == 0 && tu_swordman_hans && tu_swordman_bankley && tu_swordman_geil && tu_swordman_muetro)
+			changequest 8223,8224;
+	}
 	if(tu_swordman == 15){
 		mes "Aiuto!";
 		mes "Aiuto!";
@@ -2433,6 +2456,11 @@ morocc_in,12,156,3	script	Bankley	97,{
 		close;
 	}
 	mes "[Bankley]";
+	if((tu_swordman == 14) || (tu_swordman == 15)){
+		set tu_swordman_bankley, 1;
+		if(checkquest(8223) == 0 && tu_swordman_hans && tu_swordman_bankley && tu_swordman_geil && tu_swordman_muetro)
+			changequest 8223,8224;
+	}
 	if(tu_swordman == 15){
 		mes "Non ho ucciso nessuno...!";
 		mes "Sono innocente e non";

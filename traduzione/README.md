@@ -22,6 +22,25 @@ Applica le traduzioni:
 
 `riorganization.py` sostituisce gli originali con i file tradotti. Fai una copia di sicurezza prima di eseguirlo.
 
+## Traduzione delle quest
+
+`traduzionedatadb.py` legge i file originali e crea copie tradotte con suffisso `-ita`: `data/questid2display-ita.txt`, `db/import/quest_db-ita.yml` e `db/re/quest_db-ita.yml`. Gli originali restano sempre intatti e fungono da backup. Il programma traduce i campi inglesi usando l'API locale, sincronizza i titoli per ID nei database e lascia invariati i record anomali. Protegge i nomi di mostri e oggetti presenti nei database e i nomi propri riconosciuti nel testo. Durante l'esecuzione mostra il numero e l'ID del record corrente, quanti campi ha tradotto e quanti ne restano; al termine stampa il riepilogo.
+
+La cache persistente è sempre `questid2display_translation_cache_v3.json` nella cartella `traduzione`: a ogni avvio viene riutilizzata, non ne viene creata una nuova per sessione. Se interrompi lo script con `Ctrl+C`, le traduzioni già ottenute vengono salvate; al riavvio mostra il primo record con campi ancora assenti dalla cache e richiede al modello solo quelli mancanti. I record già tradotti vengono ricostruiti in memoria usando la stessa cache.
+
+Controlla prima il formato del file e, facoltativamente, prova un piccolo gruppo senza scrivere i risultati:
+
+```powershell
+.\traduzione\venv\Scripts\python.exe .\traduzione\traduzionedatadb.py --check-only
+.\traduzione\venv\Scripts\python.exe .\traduzione\traduzionedatadb.py --limit 5 --dry-run
+```
+
+Per tradurre e salvare tutte le voci rilevate come inglesi nelle copie `-ita`:
+
+```powershell
+.\traduzione\venv\Scripts\python.exe .\traduzione\traduzionedatadb.py
+```
+
 
 
 
