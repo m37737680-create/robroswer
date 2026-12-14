@@ -47,10 +47,10 @@ function onAllQuestList(pkt) {
 		const local_quest = {
 			questID: quest.questID,
 			title: quest_info.Title || `Quest ${quest.questID}`,
-			summary: quest_info.Summary || 'Open the quest details to see the objectives.',
+			summary: quest_info.Summary || 'Apri i dettagli della missione per vedere gli obiettivi.',
 			description: Array.isArray(quest_info.Description)
 				? quest_info.Description.join('<br>')
-				: quest_info.Description || 'No quest description is available.',
+				: quest_info.Description || 'Non è disponibile alcuna descrizione della missione.',
 			icon: quest_info.IconName || 'ico_nq.bmp',
 			npc_spr: quest_info.NpcSpr || null,
 			npc_navi: quest_info.NpcNavi || null,
@@ -114,10 +114,10 @@ function onAddQuest(pkt) {
 	const quest = {
 		questID: pkt.questID,
 		title: quest_info.Title || `Quest ${pkt.questID}`,
-		summary: quest_info.Summary || 'Open the quest details to see the objectives.',
+		summary: quest_info.Summary || 'Apri i dettagli della missione per vedere gli obiettivi.',
 		description: Array.isArray(quest_info.Description)
 			? quest_info.Description.join('<br>')
-			: quest_info.Description || 'No quest description is available.',
+			: quest_info.Description || 'Non è disponibile alcuna descrizione della missione.',
 		icon: quest_info.IconName || 'ico_nq.bmp',
 		npc_spr: quest_info.NpcSpr || null,
 		npc_navi: quest_info.NpcNavi || null,
